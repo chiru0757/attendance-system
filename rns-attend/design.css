@@ -1,0 +1,47 @@
+body{font-family:Inter,"Segoe UI",Arial,sans-serif;background:radial-gradient(ellipse at 10% 0%,#d9f3ee,transparent 52%),radial-gradient(ellipse at 97% 100%,#dfebfa,transparent 56%),#f5f8fb}
+header{background:transparent;border:0}header>div{max-width:1500px}.brand img{object-fit:contain}
+#collapse{display:none}
+.entrance{display:grid;grid-template-columns:1.04fr 1fr;max-width:960px;margin:clamp(18px,8vh,130px) auto 50px;box-shadow:0 26px 80px #10354c18;border:1px solid white;background:#ffffffdf;border-radius:28px;overflow:hidden}
+.entrance article{position:relative;background:radial-gradient(circle at 95% 78%,#248c8d,transparent 49%),linear-gradient(155deg,#103848,#075a5d 90%);color:white;padding:54px 44px;min-height:500px}
+.seal{border-radius:24px;width:92px;height:92px;display:grid;place-items:center;background:white;margin-bottom:30px}
+.entrance article span{font-size:11px;letter-spacing:2px;font-weight:600;color:#b6f4dc}
+.entrance article h1{font-size:51px;letter-spacing:-2.5px;margin:10px 0}
+.entrance article p{color:#d0ecee;font-size:16px;max-width:310px;line-height:1.6}
+.campus{position:absolute;bottom:0;left:4%;width:92%;color:#c9fff4;opacity:.66}
+.entrance .login{width:100%;max-width:none;background:transparent;border:0;box-shadow:none;margin:auto;padding:48px}
+.login input{height:46px;background:#f8fafc}.login h1{margin:0 0 6px}.login small{text-align:center;margin-top:17px}
+.login button.link{border:none;background:transparent;margin:0;color:#00786b;padding:8px;font-size:13px}
+.avatar{width:35px;height:35px;border-radius:50%;object-fit:cover}
+.signed header{background:#ffffffcc;border-bottom:1px solid #dae7ed}.signed header>div{max-width:none;padding-inline:24px}
+.signed #collapse{display:flex;padding:8px;border:0;background:#eef5f6}
+.signed main{max-width:1600px}.tools{margin-bottom:15px}.tools b{font-size:16px}.next{background:#0b534f;color:white;padding:20px;border-radius:16px;margin-bottom:16px}.next p{color:#d8f6ef}.next button{color:#095a50}
+.item{padding:10px;background:#edf6f7;border-radius:8px;margin-bottom:6px}
+code{overflow-wrap:anywhere}.letter p{font-size:16px;margin:20px 0}
+#versions button{width:100%;margin:6px 0;font-size:12px}
+section{box-shadow:0 4px 20px #163b5005;border-color:#dfe9ee}dialog{box-shadow:0 18px 70px #04254030}
+.bar button{white-space:normal}.sticky{background:#fffffff0;backdrop-filter:blur(12px)}
+@media screen and (min-width:900px){
+.signed:not(.compact) nav{position:absolute;display:flex;flex-direction:column;align-items:stretch;left:0;top:85px;width:210px;padding:14px}
+.signed:not(.compact) nav button{justify-content:flex-start;font-size:14px;padding:14px 18px;gap:14px;margin:2px 0}
+.signed:not(.compact) nav button:nth-child(n+5):before{content:'◇';font-size:21px;width:19px;text-align:center}
+.signed:not(.compact) main{margin-left:210px;padding-inline:2.8%}
+.signed:not(.compact):before{content:'';position:absolute;left:0;top:0;width:210px;height:100%;background:#ffffffad;border-right:1px solid #dae7ed;z-index:-1}
+body.signed{position:relative;isolation:isolate}
+.signed.compact nav{order:3;width:100%}
+}
+@media screen and (max-width:899px){
+.signed header>div{padding-inline:4%}.signed main{padding-bottom:68px}
+.signed nav{position:fixed;background:white;bottom:0;left:0;width:100%;z-index:10;box-shadow:0 -2px 14px #17314612;padding:7px 5px calc(7px + env(safe-area-inset-bottom))}
+.signed nav button{font-size:12px;flex:1;padding:12px 10px;gap:4px}.signed nav svg{display:none}
+.signed.menu nav{position:static;flex-wrap:wrap}
+.entrance .login{padding:32px}.entrance article{padding:35px 28px}
+#toast{bottom:76px}
+}
+@media screen and (max-width:700px){
+.entrance{display:block;border-radius:20px;margin-top:8px}.entrance article{min-height:0;padding:24px}.campus{width:39%;left:auto;right:10px;bottom:10px}.seal,.entrance article p{display:none}
+.entrance article h1{font-size:32px;letter-spacing:-1px;margin-bottom:0}.entrance article span{letter-spacing:1px;font-size:10px}
+.entrance .login{padding:26px 22px}.login h1{font-size:23px}.login input{font-size:16px}.tools{gap:6px}.tools .bar button{font-size:12px}
+.signed header>div{min-height:56px}#profile button:first-of-type{max-width:118px;font-size:10px}.signed .brand small{display:none}.signed .brand img{width:32px}.signed .brand{gap:6px}.signed #profile button:last-child{display:none}
+}
+@media print{.tools,.next{display:none}.letter{padding:30px}.letter p{color:black}body{background:white}}
+@media(prefers-reduced-motion:no-preference){.ring{animation:enter .4s ease-out}@keyframes enter{from{opacity:.2;transform:scale(.88)}to{opacity:1;transform:scale(1)}}}
