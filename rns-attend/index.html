@@ -1,0 +1,279 @@
+<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#007e71"><title>RNS Attend</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f8fa;color:#14263c;font:14px Arial,sans-serif;--green:#007e71;--grey:#627187;--edge:#e1e7ed}main,header>div{max-width:1240px;margin:auto;padding:0 4%}header{background:white;border-bottom:1px solid var(--edge)}.row,nav,header>div,button,.brand{display:flex;align-items:center;gap:12px}.row,header>div{justify-content:space-between;flex-wrap:wrap}header>div{min-height:78px}.brand{font-size:21px;letter-spacing:-.8px;font-weight:750;gap:9px}.brand span{color:var(--green)}svg{vertical-align:middle;flex-shrink:0}small,p{display:block;color:var(--grey);font-size:13px;line-height:1.55;letter-spacing:0;font-weight:400;margin:4px 0}button,select,input{font:inherit;color:inherit;border:1px solid #dce3ea;background:white;border-radius:9px;padding:11px 14px;max-width:100%}button,select{cursor:pointer;font-weight:550}button{justify-content:center;gap:7px}button:hover,select:hover{border-color:var(--green);color:var(--green)}nav{gap:3px;overflow:auto}nav button{background:none;border:0;color:var(--grey);font-size:14px}nav .active,.light{background:#e1f6f1;color:var(--green)}.primary,.primary:hover{color:white;background:var(--green);border-color:transparent;box-shadow:0 2px 4px #007e7130}.primary:hover{background:#00665d}.title{margin:32px 0 23px}h1,h2,h3{margin:0;letter-spacing:-.6px}h1{font-size:30px;letter-spacing:-1px}h2{font-size:18px}h3{font-size:15px}.grid,.charts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}.charts{grid-template-columns:1.85fr 1fr}section{background:white;border-radius:16px;border:1px solid var(--edge);padding:22px;box-shadow:0 2px 4px #20334904;min-width:0}.stat{color:#536377;font-weight:500}.stat b{display:block;font-size:31px;letter-spacing:-1px;color:#15263c;margin:10px 0 0}.symbol{padding:10px;border-radius:11px}.scroll{overflow:auto;margin:15px -22px -13px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:15px 22px;border-top:1px solid #edf0f4}th{background:#f8fafb;color:var(--grey);font-size:12px;font-weight:550}td button{padding:7px 11px;font-size:13px}.badge{display:inline-block;border-radius:20px;font-size:12px;font-weight:600;padding:6px 10px}.ring{width:148px;height:148px;border-radius:50%;margin:15px auto;display:grid;place-items:center}.ring div{background:white;border-radius:50%;height:117px;width:117px;display:grid;place-content:center;text-align:center;font-size:28px;font-weight:bold}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:6px}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px}label{color:var(--grey);font-size:13px}label>*{display:block;margin-top:6px;color:#14263c;font-size:14px}dialog{border:none;border-radius:17px;padding:26px;width:430px;max-width:93%;color:inherit}dialog::backdrop{background:#0d243966}dialog label{display:block;margin:15px 0}dialog input,dialog select{width:100%}footer{padding:22px 0 45px;color:var(--grey);font-size:12px}.sticky{position:sticky;top:0;z-index:2;background:white;padding:12px 0}.choice{padding:9px;border-color:#e2e8ed;color:#68788b}.choice.on{background:var(--c);color:white;border-color:transparent}.note{background:#fff6db;padding:13px;border-radius:9px;margin:12px 0;color:#835714}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14263c;color:white;padding:14px;border-radius:10px;z-index:5}#toast:empty{display:none}
+@media(max-width:1000px){nav{order:3;width:100%}header>div{padding-block:12px}.grid{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}.title{margin:22px 0}h1{font-size:25px}}
+@media(max-width:580px){.grid{gap:9px}.brand{font-size:18px}.brand small{font-size:10px}section{padding:15px}.stat{font-size:12px;padding:13px}.stat b{font-size:25px}.symbol{padding:6px}.stat .row{gap:3px}.scroll{margin-inline:-15px}td,th{padding:12px}.bar{gap:5px}button,select,input{padding:10px;font-size:13px}.choice{font-size:11px;padding:9px 6px}.mark td{display:block;border:none;padding:5px 14px}.mark tr{display:block;padding:9px 0;border-top:1px solid #eee}.mark th{display:none}.title button{flex:auto}.title .bar{width:100%}}
+@media print{header,button,.bar,footer,#toast{display:none!important}.scroll{overflow:visible}td,th{font-size:10px;padding:6px}section{border:none}body{background:white}main:before{content:'RNS First Grade College • Attendance report'}}
+header>div,main{max-width:1450px;padding-inline:3.5%}
+header>div{flex-wrap:wrap;padding-block:13px}
+nav{max-width:100%}nav button{padding:11px 9px;font-size:13px}
+#profile button{font-size:12px;padding:9px}
+.login{max-width:455px;margin:8vh auto;background:white;padding:34px;border-radius:22px;box-shadow:0 16px 50px #234f6a10;border:1px solid var(--edge)}
+.login label{display:block;margin:18px 0;font-weight:600}
+.login input,.login button,textarea{width:100%;padding:13px}
+.login h1{margin:14px 0}.login button{margin-top:20px}
+textarea{border:1px solid var(--edge);border-radius:9px;font:inherit}dialog input[type=checkbox]{display:inline;width:auto;margin:0 8px 0 0}
+summary{cursor:pointer}dialog{max-height:90vh;overflow:auto}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.week button{display:block;padding:8px 3px;min-height:73px;border-radius:10px;white-space:normal}
+.week small{font-size:11px}.week .active{border:2px solid var(--green)}
+#notice{color:#ad392b;overflow-wrap:anywhere}
+#toast{pointer-events:none}
+body{background:radial-gradient(ellipse at top left,#e1f5f1,transparent 48%),#f5f8fa;min-height:100vh}
+section,header{background:#ffffffed;backdrop-filter:blur(16px)}
+body.night{filter:invert(.9) hue-rotate(180deg);background:#fbfbfb}
+html:has(.night){background:#151515}
+.reg{max-height:280px;overflow:auto}
+@media(max-width:710px){.login{margin:4vh auto;padding:23px}header>div{gap:10px}#profile button{font-size:11px;padding:7px}#profile{gap:4px;flex-wrap:wrap}#profile button:first-child{max-width:160px;overflow:hidden}nav{gap:0}.week small{font-size:9px}.week{gap:2px}.week button{font-size:11px}h2{font-size:16px}.bar{max-width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{body.night{filter:none}#profile,dialog{display:none}.week button{display:block}.scroll{max-height:none}section{break-inside:auto}tr{break-inside:avoid}}
+</style>
+<header><div><div class=brand><svg width="40" height="40" viewBox="0 0 40 40"><rect width="40" height="40" rx="12" fill="#007e71"/><path d="M10 15h20M15 9v5m10-5v5M10 12h20v19H10zM15 22l4 4 7-7" fill="none" stroke="white" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg><div>RNS <span>Attend</span><small>RNS First Grade College</small></div></div><nav id=nav></nav><div id=profile class=bar></div></div></header>
+<main id=app>Loading attendance…</main><dialog id=modal></dialog><div id=toast></div>
+<script>
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),day=(n=0,d=new Date())=>new Date(+d+19800000+n*86400000).toISOString().slice(0,10),today=day(),fmt=(d,opt={day:'numeric',month:'short'})=>new Date(d+'T00:00').toLocaleDateString('en-IN',opt),long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),labels=['Present','Absent','Late','OD','Leave'],colors=['#078778','#d95159','#ba7105','#426dd2','#8958bd'],icons={Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Attendance:'M8 3H4v18h16V3h-4M8 2h8v4H8zM8 13l3 3 5-6',Students:'M15 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2M12 7a4 4 0 11-8 0 4 4 0 018 0M16 4a4 4 0 010 7M18 15q4 1 4 6',Reports:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',Requests:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',plus:'M12 5v14M5 12h14',ok:'M4 12l5 5L20 6',no:'M6 6l12 12M18 6L6 18',clock:'M12 3a9 9 0 100 18 9 9 0 100-18M12 7v5l4 2'}
+const icon=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`,btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,opts=(a,v)=>a.map((x,i)=>x==null?"":`<option value="${i}" ${v==i?'selected':''}>${esc(x)}</option>`).join(''),badge=(t,c=colors[0])=>`<span class=badge style="background:${c}14;color:${c}">${t}</span>`,table=(heads,rows,c='')=>`<div class=scroll><table class="${c}"><thead><tr>${heads.split('|').map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')||'<tr><td colspan=8>No matching records</td></tr>'}</tbody></table></div>`
+let db,page='Overview',g=-1,date=today,student=0,subject=-1,start='',edit=-1,marks={},q='',timer
+const role=()=>db.me.role,isStu=()=>['Student','Parent'].includes(role()),admin=()=>role()==='Super Admin',manager=()=>admin()||role()==='HOD',visible=r=>(g<0||r.g===g),records=()=>db.sessions.filter(r=>r.done&&visible(r)),values=r=>isStu()?[r.m[student]].filter(v=>v!=null):Object.values(r.m),rate=a=>a.length?100*a.filter(x=>[0,2,3].includes(x)).length/a.length:0,pct=a=>a.length?+rate(a).toFixed(1)+'%':'—'
+function toast(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3500)}
+function go(p){page=p;edit=-1;q='';start='';subject=-1;date=today;g=-1;render();scrollTo(0,0)}
+function render(){
+let tabs=isStu()?['Overview','Reports','Calendar','Requests']:['Overview','Attendance','Students','Reports','Calendar','Requests',...(admin()?['Settings']:[])]
+$('profile').innerHTML=btn(esc(db.me.name)+' · '+role(),'passwordForm()')+btn('Sign out','logout()')
+$('nav').innerHTML=tabs.map(t=>btn((icons[t]?icon(t):'')+t,"go('"+t+"')",page===t?'active':'')).join('')
+let title=page==='Overview'?(isStu()?'My attendance':'Attendance overview'):page,filter=isStu()||page==='Settings'?'':`<select aria-label="Section" onchange="g=+this.value;render()"><option value="-1">All sections</option>${opts(db.groups,g)}</select>`
+$('app').innerHTML=`<div class="row title"><div><h1>${title}</h1><p>${long(date)} · ${isStu()?esc(db.groups[db.people[student].g]):'RNS First Grade College'}</p></div><div class=bar>${edit<0?filter:''}${page==='Overview'&&manager()?btn(icon('plus')+'Schedule class',"newSession()",'primary'):''}</div></div>`+({Calendar:calendar,Settings:settings,Overview:overview,Attendance:attendance,Students:students,Reports:reports,Requests:requests}[page])()+'<footer>RNS First Grade College · Late and OD count as attended. Leave counts as missed.</footer>'
+}
+function overview(){
+let rs=records(),a=rs.filter(r=>r.d===date).flatMap(values),counts=labels.map((_,i)=>a.filter(v=>v===i).length),pending=db.sessions.filter(r=>visible(r)&&r.d===date&&!r.done).length
+let data=Array.from({length:7},(_,i)=>{let d=day(i-6,new Date(date)),v=rs.filter(r=>r.d===d).flatMap(values);return {d,v,x:45+86*i,y:195-rate(v)*1.75}})
+let points=data.map(o=>o.x+','+o.y).join(' '),offset=0,gradient=counts.map((v,i)=>{let old=offset;offset+=100*v/(a.length||1);return colors[i]+' '+old+'% '+offset+'%'}).join(',')
+return welcome()+`<div class=grid>${[[isStu()?'Classes today':'Students enrolled',isStu()?a.length:db.people.filter(x=>x&&visible(x)&&!x.off).length,'Students','#4467cf'],['Attendance rate',pct(a),'ok',colors[0]],['Absent marks',counts[1],'no',colors[1]],['Pending periods',pending,'clock',colors[2]]].map(([t,n,k,c])=>`<section class=stat><div class=row>${t}<span class=symbol style="color:${c};background:${c}13">${icon(k)}</span></div><b>${n}</b></section>`).join('')}</div>
+<div class=charts><section><div class=row><div><h2>Attendance trend</h2><small>7 days ending ${fmt(date)}</small></div><input aria-label="End date" type=date value="${date}"  onchange="if(this.value){date=this.value;render()}"></div>
+<svg viewBox="0 0 590 230" style="width:100%;margin-top:13px" role=img aria-label="Seven day attendance rates"><defs><linearGradient id=fill x2="0" y2="1"><stop stop-color="#12b69f" stop-opacity=".26"/><stop offset="1" stop-color="#12b69f" stop-opacity=".01"/></linearGradient></defs>${[0,25,50,75,100].map(v=>`<path d="M43 ${195-v*1.75}h525" stroke="#dfe7eb" stroke-dasharray="4 4"/><text x="0" y="${199-v*1.75}" fill="#64748b" font-size="12">${v}%</text>`).join('')}<polygon points="45,195 ${points} 561,195" fill="url(#fill)"/><polyline points="${points}" fill="none" stroke="#008c79" stroke-width="3.5" stroke-linejoin="round"/>${data.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="5" stroke="white" stroke-width="2" fill="#008c79"><title>${pct(o.v)}</title></circle><text x="${o.x}" y="219" text-anchor="middle" fill="#627187" font-size="12">${fmt(o.d)}</text><text x="${o.x}" y="${o.y-11}" text-anchor="middle" font-size="12" fill="#00675f">${pct(o.v)}</text>`).join('')}</svg></section>
+<section><h2>Attendance breakdown</h2><small>${fmt(date)} · Submitted periods</small><div class=ring style="background:conic-gradient(${a.length?gradient:'#edf1f4 0% 100%'})"><div>${a.length}<small>Total marks</small></div></div><div class=bar style="justify-content:center">${labels.map((l,i)=>counts[i]||i<3?`<span><i class=dot style="background:${colors[i]}"></i>${l} <b>${counts[i]}</b></span>`:'').join('')}</div></section></div>`+(isStu()?summary():schedule())
+}
+const dateBox=()=>`<input type=date aria-label="Attendance date"  value="${date}" onchange="if(this.value){date=this.value;render()}">`
+function schedule(){let rows=db.sessions.map((r,i)=>({...r,i})).filter(r=>visible(r)&&r.d===date).sort((a,b)=>a.p-b.p)
+return `<section><div class=row><h2>Class schedule</h2><div class=bar>${dateBox()}${page==='Attendance'&&manager()?btn('+ Add period','newSession()','primary'):btn('View register',"go('Reports')")}</div></div>${table('Period|Section|Subject|Faculty|Status|Action',rows.map(r=>['P'+r.p+' · '+esc(r.time),esc(db.groups[r.g]),esc(db.subjects[r.s]),esc(r.teacher),r.done?badge('Submitted'):badge(r.draft?'Draft':'Pending',colors[2]),btn(r.done?'View':r.d>today?'Scheduled':'Mark attendance','openMark('+r.i+')',r.done?'':'light')+(manager()&&!r.done?btn('Manage','managePeriod('+r.i+')'):'')]))}</section>`}
+function dialog(title,html,fn){$('modal').innerHTML='<form><h2>'+title+'</h2>'+html+'<div class=bar><button type=button onclick="modal.close()">Cancel</button><button class=primary>Confirm</button></div></form>';$('modal').querySelector('form').onsubmit=e=>{e.preventDefault();if(fn()!==false)$('modal').close()};$('modal').showModal()}
+const field=(label,id,v='',type='text',attrs='')=>`<label>${label}<input required id="${id}" type="${type}" value="${esc(v)}" maxlength=70 ${attrs}></label>`,select=(l,id,a,v)=>`<label>${l}<select id="${id}">${opts(a,v)}</select></label>`
+function openMark(i){page='Attendance';edit=i;let r=db.sessions[i],saved=JSON.parse(sessionStorage.getItem(draftKey(r))||'null');marks=saved&&saved.rev===r.rev&&!r.done&&confirm('Restore unsaved marks from this tab?')?saved.m:{...r.m};q='';render();scrollTo(0,0)}
+function search(){return '<input type=search placeholder="Search name or register no." aria-label="Search roster" oninput="filterRows(this.value)">'}
+function filterRows(s){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(s.toLowerCase())&&!r.textContent.toLowerCase().includes(s.toLowerCase()))}
+function attendance(){if(edit<0)return schedule()
+let r=db.sessions[edit],locked=r.d>today||r.done&&!manager()
+return `<section><div class=row><div><h2>${esc(db.groups[r.g])} · ${esc(db.subjects[r.s])}</h2><small>Period ${r.p} · ${esc(r.teacher)} · ${r.done?'Submitted':'Review default present marks before submitting'}</small></div>${btn('Back','edit=-1;render()')}</div><div class=sticky><div class=row>${search()}<div class=bar>${locked?(r.done?btn('Request correction','requestForm(edit)'):'Future class'):(r.done?'':btn('Save draft','commit(false)'))+btn(r.done?'Correct register':'Submit','commit(true)','primary')}</div></div><small id=totals>${totals()}</small></div>${table('Student|Attendance status',Object.keys(marks).map(i=>[esc(db.people[i].reg+' · '+db.people[i].name),locked?badge(labels[marks[i]],colors[marks[i]]):'<div class=bar>'+labels.map((l,j)=>`<button style="--c:${colors[j]}" class="choice ${marks[i]===j?'on':''}" onclick="mark(this,${i},${j})">${l}</button>`).join('')+'</div>']),'mark')}</section>`}
+function totals(){return labels.map((l,j)=>l+' '+Object.values(marks).filter(v=>v===j).length).join(' · ')}
+function mark(el,i,j){marks[i]=j;stash();el.parentNode.querySelector('.on').classList.remove('on');el.classList.add('on');$('totals').textContent=totals()}
+async function commit(done){let r=db.sessions[edit],reason=r.done?prompt('Reason for correction'):''
+if(r.done&&!reason||done&&!confirm(totals()+' — Confirm submission?'))return
+sendMarks(r,done,reason)
+}
+function students(){return `<section><div class=row>${search()}<div class=bar>${admin()?btn('Import CSV','importForm()')+btn('+ Student','person()','primary'):''}</div></div>${table('Register no.|Name|Section|Attendance|Status|',db.people.map((a,i)=>a&&visible(a)?[esc(a.reg),esc(a.name),esc(db.groups[a.g]),pct(historyFor(i)),a.off?badge('Inactive',colors[2]):badge('Active'),admin()?btn('Edit','person('+i+')'):'']:null).filter(Boolean))}</section>`}
+function historyFor(i,s=-1){return records().filter(r=>(page!=='Overview'||r.d<=date)&&(s<0||s===r.s)&&r.m[i]!=null).map(r=>r.m[i])}
+function eligibility(a){if(!a.length)return '—'
+let n=a.filter(v=>[0,2,3].includes(v)).length,d=db.limit*a.length-100*n
+return d>0?badge('Attend next '+Math.ceil(d/(100-db.limit)),colors[1]):badge('Can miss '+Math.floor(-d/db.limit))}
+function summary(){return '<section><h2>Subject eligibility · '+db.limit+'% minimum</h2>'+table('Subject|Attended|Total|Rate|Outlook',db.subjects.map((s,i)=>{let a=historyFor(student,i);return a.length?[esc(s),a.filter(v=>[0,2,3].includes(v)).length,a.length,pct(a),eligibility(a)]:null}).filter(Boolean))+'</section>'}
+let csvRows=[],short=false
+function reports(){
+let list=records().filter(r=>r.d>=start&&r.d<=date&&(subject<0||r.s===subject)).sort((a,b)=>b.d.localeCompare(a.d)),rows=[]
+csvRows=[['Date','Section','Subject','Period','Register','Name','Status']]
+for(let r of list)for(let i in r.m)if(!isStu()||student==i)csvRows.push([r.d,db.groups[r.g],db.subjects[r.s],r.p,db.people[i].reg,db.people[i].name,labels[r.m[i]]])
+db.people.forEach((a,i)=>{if(!a)return;let v=list.map(r=>r.m[i]).filter(x=>x!=null);if(v.length&&(!short||rate(v)<db.limit))rows.push([esc(a.reg),esc(a.name),esc(db.groups[a.g]),v.filter(x=>[0,2,3].includes(x)).length,v.length,pct(v),eligibility(v)])})
+return (isStu()?summary()+'<br>':'')+`<section><div class=row><h2>${isStu()?'My register':'Attendance report'} · ${db.limit}% minimum</h2><div class=bar>${admin()?btn('Set minimum','limitForm()'):''}${btn('Print / PDF','print()')}${btn('Excel','excel()')}${btn('Register CSV','download()','primary')}</div></div><br><div class=bar><label>From<input type=date value="${start}" max="${date}" onchange="start=this.value;render()"></label><label>Through${dateBox()}</label><label>Subject<select onchange="subject=+this.value;render()"><option value="-1">All subjects</option>${opts(db.subjects,subject)}</select></label>${isStu()?'':btn(short?'Show all':'Show shortages','short=!short;render()')}</div><p>${list.length} submitted periods · CSV includes every mark in the selected range.</p>${isStu()?table('Date|Section|Subject|Period|Register|Name|Status',csvRows.slice(1).map(row=>row.map(esc))):table('Register|Student|Section|Attended|Total|Rate|Outlook',rows)}</section>`+(admin()?'<br><section><h2>Activity history</h2>'+table('Time (UTC)|User|Change',db.log.map(r=>r.map(esc)))+'</section>':'')}
+function limitForm(){dialog('Eligibility threshold',field('Percentage','lim',db.limit,'number','min=1 max=99'),()=>{mutate('limit',{limit:+$('lim').value})})}
+function download(){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csvRows.map(r=>r.map(x=>'"'+(/^[=+@-]/.test(x)?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));el.download='RNS_Attend_'+date+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)}
+function requestForm(index=-1){
+let rs=db.sessions.map((r,i)=>({...r,i})).filter(r=>r.done&&visible(r)&&(!isStu()||r.m[student]!=null)&&(index<0||r.i===index)).reverse()
+if(!rs.length)return toast('No submitted periods')
+dialog('Request a change',select('Period','period',rs.map(r=>r.d+' · '+db.groups[r.g]+' P'+r.p+' · '+db.subjects[r.s]),0)+'<div id=who></div>'+select('Requested status','status2',labels,0)+field('Reason','reason'),()=>{let r=rs[+$('period').value],i=+$('whoId').value,v=+$('status2').value;if(r.m[i]===v){alert('Choose a different status');return false}mutate('request',{id:r.id,rev:r.rev,i,v,reason:$('reason').value},'Requests')})
+$('period').onchange=()=>{let r=rs[+$('period').value];$('who').innerHTML='<label>Student and current mark<select id=whoId>'+Object.keys(r.m).filter(i=>!isStu()||i==student).map(i=>'<option value='+i+'>'+esc(db.people[i].reg+' '+db.people[i].name)+' · '+labels[r.m[i]]+'</option>').join('')+'</select></label>'};$('period').onchange()}
+function requests(){return '<section><div class=row><h2>Leave, OD & corrections</h2>'+(role()==='Parent'?'':btn('+ New request','requestForm()','primary'))+'</div>'+table('Student|Class|Change|Reason|Decision',db.requests.map((x,i)=>{let r=db.sessions[x.r];if(!visible(r)||isStu()&&x.i!==student)return null;return [esc(db.people[x.i].reg+' '+db.people[x.i].name),r.d+' P'+r.p,labels[x.old]+' → '+labels[x.v],esc(x.reason),manager()&&x.state==='Pending'?'<div class=bar>'+btn('Approve','decide('+i+',true)','light')+btn('Reject','decide('+i+',false)')+'</div>':badge(x.state,x.state==='Pending'?colors[2]:x.state==='Rejected'?colors[1]:colors[0])]}).filter(Boolean))+'</section>'}
+async function api(op,args={}){
+  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,op})})
+  if(!res.ok)throw Error(await res.text())
+  return res.json()
+}
+async function load(){
+  db=await api('load')
+  if(!db.me){loginPage();return false}
+  student=db.me.scope[0]??0
+  db.requests=db.sessions.flatMap((r,i)=>r.requests.map(x=>({...x,r:i}))).reverse()
+  return true
+}
+async function refresh(){
+  try{if(await load()){edit=-1;render()}}catch(e){toast(e.message)}
+}
+async function mutate(op,data,next=page){
+  try{
+    let result=await api(op,{rev:db.rev,...data})
+    if(await load()){
+      edit=-1
+      if(next!==page)go(next);else render()
+      toast(result.count?'Scheduled '+result.count+' periods':'Saved')
+    }
+  }catch(e){alert(e.message)}
+}
+function loginPage(){
+  $('nav').innerHTML=$('profile').innerHTML=''
+  $('app').innerHTML=`<form class=login id=login><span class="badge light">RNS FIRST GRADE COLLEGE</span>
+  <h1>${db.setup?'Create administrator':'Welcome back'}</h1>
+  <p>${db.setup?'Set up the first administrator to manage attendance and issue college accounts.':'Sign in with your college attendance account.'}</p>
+  ${db.setup?(db.key?field('Setup key','key','','password'):'')+field('Administrator name','nm'):''}
+  ${field('Username','user')}${field(db.setup?'Password · 12 characters minimum':'Password','pass','','password','minlength=12')}
+  ${db.setup?field('Confirm password','repeat','','password'):''}
+  <p id=notice></p><button class=primary>${db.setup?'Create administrator':'Sign in'}</button>
+  <small>${db.setup?'Keep your credentials private.':'Forgot your password? Contact the college administrator for a reset.'}</small></form>`
+  $('login').onsubmit=async e=>{
+    e.preventDefault();let args={login:$('user').value,password:$('pass').value}
+    const button=e.target.querySelector('button')
+    button.disabled=true
+    try{
+      if(db.setup){
+        if(args.password!==$('repeat').value)throw Error('Passwords do not match')
+        await api('setup',{...args,name:$('nm').value,key:$('key')?.value})
+      }
+      await api('login',args)
+      if(await load())go('Overview')
+    }catch(err){$('notice').textContent=err.message}finally{button.disabled=false}
+  }
+}
+async function logout(){try{await api('logout');sessionStorage.clear();location.reload()}catch(e){alert(e.message)}}
+function passwordForm(i=-1){
+  let self=i===-1
+  dialog('Change password',(self?field('Current password','cur','','password'):'')+field('New password · 12+ characters','pw','','password','minlength=12'),async()=>{
+    try{await api('password',{login:self?db.me.login:db.staff[i].login,password:$('pw').value,current:$('cur')?.value});if(self)location.reload();else toast('Password reset')}catch(e){alert(e.message)}
+  })
+}
+function welcome(){
+  let notes=[]
+  if(admin()&&(!db.groups.length||!db.people.length||!db.subjects.length||!db.staff.some(x=>x.role==='Faculty')))
+    notes.push('Start in Settings. Add sections and subjects, create a faculty account, then add the class roster in Students.')
+  if(db.holidays.includes(date))notes.push('College holiday')
+  if(isStu()){
+    const v=historyFor(student)
+    if(v.length&&rate(v)<db.limit)notes.push('Overall attendance is '+pct(v)+' · below '+db.limit+'%.')
+    if(v.length>=3&&v.slice(-3).every(x=>x===1))notes.push('Absent for the last three periods.')
+  }
+  let n=db.requests.filter(x=>x.state==='Pending').length
+  if(n)notes.push(n+' pending requests')
+  return '<div class=bar style="margin-bottom:16px">'+btn('Refresh','refresh()')+btn('Light / dark','toggleTheme()')+(admin()?btn('Manage college',"go('Settings')",'light'):'')+'</div>'+notes.map(v=>'<div class=note>'+esc(v)+'</div>').join('')
+}
+function toggleTheme(){localStorage.theme=document.body.classList.toggle('night')?'night':'day'}
+function settings(){
+  return `<section><div class=row><h2>Academic setup</h2><div class=bar>${btn('Add section','addItem(false)')}${btn('Add subject','addItem(true)')}${btn('Holiday','holiday()')}${btn('Promote class','promote()')}${btn('Minimum '+db.limit+'%','limitForm()')}</div></div>
+  <p>Include the academic year in section names to keep past registers separate.</p>
+  <p>Sections · ${db.groups.map(esc).join(', ')||'None yet'}</p><p>Subjects · ${db.subjects.map(esc).join(', ')||'None yet'}</p>
+  <p>Holidays · ${db.holidays.sort().map(esc).join(', ')||'None'}</p></section><br>
+  <section><div class=row><h2>College accounts</h2>${btn('Create account','account()','primary')}</div>
+  ${table('Name|Username|Role|Access|Actions',db.staff.map((x,i)=>[esc(x.name),esc(x.login),x.role,x.disabled?'Inactive':esc(JSON.parse(x.scope).map(j=>['Student','Parent'].includes(x.role)?db.people[j].reg:db.groups[j]).join(', ')||'All'),x.login===db.me.login?'You':'<div class=bar>'+(x.role==='Faculty'||x.role==='HOD'?btn('Sections','account('+i+')'):'')+btn('Reset password','passwordForm('+i+')')+btn(x.disabled?'Enable':'Disable','disable('+i+')')+'</div>']))}</section>`
+}
+function disable(i){let x=db.staff[i];if(confirm('Change access for '+x.name+'?'))mutate('disable',{login:x.login,disabled:!x.disabled})}
+const checks=(a,selected=[])=>'<div class=reg>'+a.map((x,i)=>x?'<label><input type=checkbox value="'+i+'" '+(selected.includes(i)?'checked':'')+'>'+esc(x)+'</label>':'').join('')+'</div>'
+const checked=()=>Array.from($('modal').querySelectorAll('input:checked'),el=>+el.value)
+function account(i=-1){
+  let old=db.staff[i]
+  dialog(old?'Assign sections':'New college account',(old?'':field('Name','nm')+field('Username','un')+field('Initial password','pw','','password','minlength=12')+select('Role','kind',['Faculty','HOD','Student','Parent'],0))+'<div id=scope></div>',()=>{
+    if(old)return mutate('access',{scope:checked(),login:old.login})
+    let kind=$('kind').selectedOptions[0].text
+    mutate('account',{name:$('nm').value,login:$('un').value,password:$('pw').value,role:kind,scope:$('sid')?[+$('sid').value]:checked()})
+  })
+  const update=()=>$('scope').innerHTML=old||+$('kind').value<2?'<p>Assigned sections</p>'+checks(db.groups,old?JSON.parse(old.scope):[]):select('Link to student','sid',db.people.map(a=>a.reg+' · '+a.name),0)
+  if(!old)$('kind').onchange=update
+  update()
+}
+function addItem(sub){dialog(sub?'New subject':'New section',field(sub?'Subject name':'Section · e.g. 2026 VI BCA A','nm'),()=>mutate(sub?'subject':'group',{name:$('nm').value}))}
+function holiday(){dialog('Add or remove holiday',field('Select an existing holiday to remove it','hd',date,'date'),()=>mutate('holiday',{d:$('hd').value}))}
+function promote(){dialog('Move active students',select('Current class','from',db.groups,0)+select('Destination','to',db.groups,1)+'<p>Existing registers keep their original rosters. Schedule new periods after promotion.</p>',()=>mutate('promote',{from:+$('from').value,to:+$('to').value}))}
+function person(i=-1){
+  if(!db.groups.length)return toast('Add a section in Settings first')
+  let a=db.people[i]||{name:'',reg:'',g:Math.max(g,0)}
+  dialog('Student profile',field('Full name','nm',a.name)+field('Register number','num',a.reg)+select('Section','gr',db.groups,a.g)+select('Status','st',['Active','Inactive'],+!!a.off),()=>mutate('student',{i,name:$('nm').value,reg:$('num').value,g:+$('gr').value,off:+$('st').value}))
+}
+function importForm(){
+  if(!db.groups.length)return toast('Add a section in Settings first')
+  dialog('Import class roster',select('Section','gr',db.groups,Math.max(g,0))+'<p>Paste two columns from Excel or select a UTF-8 CSV. Use register number then name, one student per row.</p><input type=file accept=".csv,.txt" id=file><textarea rows=7 id=csv placeholder="BA001,Ananya R"></textarea>',()=>{
+    let items=$('csv').value.trim().split(/\r?\n/).filter(Boolean).map(row=>{let [reg,...name]=row.split(row.includes('\t')?'\t':',');return {reg:reg.replaceAll('"','').trim(),name:name.join(',').replaceAll('"','').trim(),g:+$('gr').value}})
+    if(/^(reg|register|register number|register no\.?)$/i.test(items[0]?.reg))items.shift()
+    if(!items.length||items.some(a=>!a.name||!a.reg)){alert('Each row needs a register number and name');return false}
+    mutate('import',{items})
+  })
+  $('file').onchange=async()=>{if($('file').files[0])$('csv').value=await $('file').files[0].text()}
+}
+const facultyFor=g=>db.staff.filter(x=>!x.disabled&&x.role==='Faculty'&&JSON.parse(x.scope).includes(g))
+function newSession(){
+  if(!db.subjects.length||!db.groups.some(Boolean))return toast('Ask the administrator to add subjects and sections first')
+  const first=g>=0?g:db.groups.findIndex(Boolean)
+  dialog('Schedule classes',select('Section','gr',db.groups,first)+select('Subject','sub',db.subjects,0)+field('First date','dt',date,'date')+field('Repeat weekly through','end',date,'date')+field('Period','period',1,'number','min=1 max=16')+field('Start time','time','09:00','time')+'<div id=teacher></div><div id=batch></div>',()=>{
+    let gr=+$('gr').value,t=facultyFor(gr)[+$('fac').value]
+    if(!t){alert('Assign a faculty account in Settings first');return false}
+    let batch=checked()
+    date=$('dt').value;g=gr
+    mutate('schedule',{g:gr,s:+$('sub').value,p:+$('period').value,time:$('time').value,teacher:t.login,d:date,end:$('end').value,batch:batch.length?batch:null})
+  })
+  $('dt').onchange=()=>$('end').value=$('dt').value
+  $('gr').onchange=()=>{
+    let gr=+$('gr').value
+    $('teacher').innerHTML=select('Faculty','fac',facultyFor(gr).map(x=>x.name+' · '+x.login),0)
+    $('batch').innerHTML='<details><summary>Lab batch · default entire section</summary>'+checks(db.people.map(a=>a&&!a.off&&a.g===gr?a.reg+' '+a.name:null))+'</details>'
+  };$('gr').onchange()
+}
+function managePeriod(i){
+  let r=db.sessions[i],staff=facultyFor(r.g)
+  dialog('Manage class',select('Substitute faculty','fac',staff.map(x=>x.name),staff.findIndex(x=>x.login===r.teacher))+'<p>Confirm to assign this teacher.</p><button type=button id=cancel>Cancel this period</button><br>',()=>{
+    if(!staff.length)return false
+    mutate('substitute',{id:r.id,rev:r.rev,teacher:staff[+$('fac').value].login})
+  })
+  $('cancel').onclick=()=>{if(confirm('Remove this unsubmitted period including any draft?')){$('modal').close();mutate('cancel',{id:r.id,rev:r.rev})}}
+}
+function decide(i,yes){let x=db.requests[i],r=db.sessions[x.r];mutate('decide',{id:r.id,rev:r.rev,key:x.key,yes})}
+function calendar(){
+  let month=date.slice(0,7),first=new Date(month+'-01T00:00:00Z'),days=new Date(Date.UTC(first.getUTCFullYear(),first.getUTCMonth()+1,0)).getUTCDate()
+  let html='<section><div class=row><h2>Monthly register</h2><input aria-label="Calendar month" type=month value="'+month+'" onchange="if(this.value){date=this.value+\'-01\';render()}"></div><div class=week>'+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<b>'+d+'</b>').join('')+'<span></span>'.repeat(first.getUTCDay())
+  for(let i=1;i<=days;i++){
+    let d=month+'-'+String(i).padStart(2,'0'),list=db.sessions.filter(r=>visible(r)&&r.d===d),a=list.filter(r=>r.done).flatMap(values)
+    let t=db.holidays.includes(d)?'Holiday':a.length?pct(a):list.length?'Due':'—'
+    html+=`<button class="${date===d?'active':''}" style="background:${!a.length?'#f7f9fb':rate(a)<db.limit?'#ffe6e6':'#dcf7eb'}" onclick="date='${d}';render()">${i}<small>${t}</small></button>`
+  }
+  return html+'</div></section><br>'+(isStu()?'<section><h2>'+long(date)+'</h2>'+table('Period|Subject|Status',db.sessions.filter(r=>r.d===date).map(r=>[r.p,esc(db.subjects[r.s]),r.done?badge(labels[r.m[student]],colors[r.m[student]]):'Pending']))+'</section>':schedule())
+}
+function excel(){
+  let rows=csvRows.map(r=>'<Row>'+r.map(x=>'<Cell><Data ss:Type="String">'+esc(x)+'</Data></Cell>').join('')+'</Row>').join('')
+  const xml='<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"><Worksheet ss:Name="Attendance"><Table>'+rows+'</Table></Worksheet></Workbook>'
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([xml],{type:'application/vnd.ms-excel'}));a.download='Attendance-'+date+'.xml';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+function draftKey(r){return 'rns:'+db.me.login+':'+r.id}
+function stash(){
+  const r=db.sessions[edit]
+  try{sessionStorage.setItem(draftKey(r),JSON.stringify({id:r.id,rev:r.rev,m:marks,done:false}))}catch{}
+}
+async function sendMarks(r,done,reason){
+  const data={id:r.id,rev:r.rev,m:marks,done,reason}
+  try{
+    await api('mark',data)
+    sessionStorage.removeItem(draftKey(r))
+    await refresh();toast(done?'Attendance submitted':'Draft saved')
+  }catch(e){
+    if(e instanceof TypeError&&!r.done){
+      sessionStorage.setItem(draftKey(r),JSON.stringify({...data,queued:true}))
+      alert('Offline. Keep this tab open to sync when the connection returns.')
+    }else alert(e.message)
+  }
+}
+async function sync(){
+  if(!db?.me)return
+  for(const r of db.sessions){
+    const saved=JSON.parse(sessionStorage.getItem(draftKey(r))||'null')
+    if(!saved?.queued)continue
+    try{await api('mark',saved);sessionStorage.removeItem(draftKey(r));toast('Offline changes saved')}
+    catch(e){alert('Could not sync '+r.d+' P'+r.p+'. '+e.message);return}
+  }
+  if(edit<0)await refresh()
+}
+window.addEventListener('online',sync)
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+if(localStorage.theme==='night')document.body.classList.add('night')
+refresh()
+
+</script></html>
