@@ -28,7 +28,7 @@ html:has(.night){background:#151515}
 @media print{body.night{filter:none}#profile,dialog{display:none}.week button{display:block}.scroll{max-height:none}section{break-inside:auto}tr{break-inside:avoid}}
 </style>
 <header><div><div class=brand><button id=collapse aria-label="Toggle navigation" onclick="document.body.classList.toggle(innerWidth<900?'menu':'compact')">☰</button><img src="/crest.webp" width=48 alt="RNS crest"><div>RNS <span>Attend</span><small>RNS First Grade College</small></div></div><nav id=nav></nav><div id=profile class=bar></div></div></header>
-<main id=app>Loading attendance…</main><dialog id=modal></dialog><div id=toast></div>
+<main id=app><p>Opening RNS Attend… <a href="/login">Go to sign in</a></p><noscript>Enable JavaScript in Chrome to sign in.</noscript></main><dialog id=modal></dialog><div id=toast></div>
 <script>
 const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),day=(n=0,d=new Date())=>new Date(+d+19800000+n*86400000).toISOString().slice(0,10),today=day(),fmt=(d,opt={day:'numeric',month:'short'})=>new Date(d+'T00:00').toLocaleDateString('en-IN',opt),long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),labels=['Present','Absent','Late','OD','Leave'],colors=['#078778','#d95159','#ba7105','#426dd2','#8958bd'],icons={Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Attendance:'M8 3H4v18h16V3h-4M8 2h8v4H8zM8 13l3 3 5-6',Students:'M15 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2M12 7a4 4 0 11-8 0 4 4 0 018 0M16 4a4 4 0 010 7M18 15q4 1 4 6',Reports:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',Requests:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',plus:'M12 5v14M5 12h14',ok:'M4 12l5 5L20 6',no:'M6 6l12 12M18 6L6 18',clock:'M12 3a9 9 0 100 18 9 9 0 100-18M12 7v5l4 2'}
 const icon=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`,btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,opts=(a,v)=>a.map((x,i)=>x==null?"":`<option value="${i}" ${v==i?'selected':''}>${esc(x)}</option>`).join(''),badge=(t,c=colors[0])=>`<span class=badge style="background:${c}14;color:${c}">${t}</span>`,table=(heads,rows,c='')=>`<div class=scroll><table class="${c}"><thead><tr>${heads.split('|').map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')||'<tr><td colspan=8>No matching records</td></tr>'}</tbody></table></div>`
@@ -92,7 +92,9 @@ dialog('Request a change',select('Period','period',rs.map(r=>r.d+' · '+db.group
 $('period').onchange=()=>{let r=rs[+$('period').value];$('who').innerHTML='<label>Student and current mark<select id=whoId>'+Object.keys(r.m).filter(i=>!isStu()||i==student).map(i=>'<option value='+i+'>'+esc(db.people[i].reg+' '+db.people[i].name)+' · '+labels[r.m[i]]+'</option>').join('')+'</select></label>'};$('period').onchange()}
 function requests(){return '<section><div class=row><h2>Leave, OD & corrections</h2>'+(role()==='Parent'?'':btn('+ New request','requestForm()','primary'))+'</div>'+table('Student|Class|Change|Reason|Decision',db.requests.map((x,i)=>{let r=db.sessions[x.r];if(!visible(r)||isStu()&&x.i!==student)return null;return [esc(db.people[x.i].reg+' '+db.people[x.i].name),r.d+' P'+r.p,labels[x.old]+' → '+labels[x.v],esc(x.reason)+(x.proof?btn('View document','proof('+i+')'):''),manager()&&x.state==='Pending'?'<div class=bar>'+btn('Approve','decide('+i+',true)','light')+btn('Reject','decide('+i+',false)')+'</div>':badge(x.state,x.state==='Pending'?colors[2]:x.state==='Rejected'?colors[1]:colors[0])]}).filter(Boolean))+'</section>'}
 async function api(op,args={}){
-  const res=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,op})})
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000)
+  let res
+  try{res=await fetch('/api',{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...args,op})})}catch(err){if(err.name==='AbortError')throw Error('Connection timed out. Check your connection and retry.');throw err}finally{clearTimeout(timeout)}
   if(!res.ok)throw Error(await res.text())
   return res.json()
 }
@@ -104,7 +106,10 @@ async function load(){
   return true
 }
 async function refresh(){
-  try{if(await load()){edit=-1;render()}}catch(e){toast(e.message)}
+  try{if(await load()){edit=-1;render()}}catch(e){
+    if(!db?.me){db={setup:false};loginPage();$('notice').textContent='Could not load your session. Check your connection and sign in again.'}
+    else toast(e.message)
+  }
 }
 async function mutate(op,data,next=page){
   try{
@@ -121,12 +126,13 @@ function loginPage(){
   document.body.classList.remove('signed')
   $('nav').innerHTML=$('profile').innerHTML=''
   $('app').innerHTML=`<div class=entrance><article><div class=seal><img width=76 src="/crest.webp" alt="RNS crest"></div><span>RNS FIRST GRADE COLLEGE</span><h1>RNS Attend</h1><p>Take attendance, check your progress and manage classes in one place.</p><div class=campus><svg viewBox="0 0 460 172" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 158h460M20 158V76h115m190 0h115v82M12 76v-7h123m190 0h123v7M135 158V55h190v103M124 55l106-44 106 44zM132 63h196M138 146h184M130 152h200M230 10V0"/><circle cx="230" cy="37" r="9"/><path d="M208 146v-40a22 22 0 0144 0v40M230 84v62M209 107h43"/>${[148,181,270,303].map(x=>'<path d="M'+x+' 66v78h8V66zm-4 4h16m-16 69h16"/>').join('')}${[30,55,80,105,340,365,390,415].map(x=>'<path d="M'+x+' 91h14v20h-14zm0 33h14v20h-14z"/>').join('')}</svg></div></article><form class=login id=login>
-  <h1>${db.setup?'Create administrator':'Welcome back'}</h1>
-  <p>${db.setup?'Set up the first administrator to manage attendance and issue college accounts.':'Sign in with your college attendance account.'}</p>
+  <h1>${db.setup?'Create administrator':'College sign in'}</h1>
+  <p>${db.setup?'Set up the first administrator to manage attendance and issue college accounts.':'Use the username and password issued for RNS Attend.'}</p>
   ${db.setup?(db.key?field('Setup key','key','','password'):'')+field('Administrator name','nm'):''}
-  ${field('Username','user')}${field(db.setup?'Password · 12 characters minimum':'Password','pass','','password','minlength=12')}
+  ${field('Username','user','','text','name=username autocomplete=username autocapitalize=none spellcheck=false')}${field(db.setup?'Password · 12 characters minimum':'Password','pass','','password','name=password minlength=12 autocomplete='+(db.setup?'new-password':'current-password'))}
   ${db.setup?field('Confirm password','repeat','','password'):''}
-  <p id=notice></p><button class=primary>${db.setup?'Create administrator':'Sign in'}</button>
+  <label style="display:flex;align-items:center;gap:8px;margin-top:-8px"><input style="width:16px;height:16px;margin:0" type=checkbox onchange="$('pass').type=this.checked?'text':'password'">Show password</label>
+  <p id=notice role=alert></p><button class=primary>${db.setup?'Create administrator':'Sign in'}</button>
   <small>${db.setup?'Keep your credentials private.':'Use your college login or activate your new account.'}</small>${db.setup?'':'<button type=button class=link onclick="recover()">Activate account or reset password</button>'}</form></div>`
   $('login').onsubmit=async e=>{
     e.preventDefault();let args={login:$('user').value,password:$('pass').value}
@@ -138,11 +144,11 @@ function loginPage(){
         await api('setup',{...args,name:$('nm').value,key:$('key')?.value})
       }
       await api('login',args)
-      if(await load())go('Overview')
+      if(await load()){history.replaceState(null,'','/');go('Overview')}else $('notice').textContent='Your session could not be saved. Allow cookies for this site and try again.'
     }catch(err){$('notice').textContent=err.message}finally{button.disabled=false}
   }
 }
-async function logout(){try{await api('logout');sessionStorage.clear();location.reload()}catch(e){alert(e.message)}}
+async function logout(){try{await api('logout');sessionStorage.clear();location.replace('/login')}catch(e){alert(e.message)}}
 function passwordForm(i=-1){
   let self=i===-1
   dialog('Change password',(self?field('Current password','cur','','password'):'')+field('New password · 12+ characters','pw','','password','minlength=12'),async()=>{
@@ -279,7 +285,10 @@ async function sync(){
 if(typeof window!=='undefined')setInterval(watch,15000)
 window.addEventListener('online',sync)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
-if(localStorage.theme==='night')document.body.classList.add('night')
-refresh()
+try{if(localStorage.theme==='night')document.body.classList.add('night')}catch{}
+if(/^\/login\/?$/.test(location.pathname)){
+  db={setup:false}
+  loginPage()
+}else refresh()
 
 </script></html>
