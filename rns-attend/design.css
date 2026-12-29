@@ -45,3 +45,32 @@ body.signed{position:relative;isolation:isolate}
 }
 @media print{.tools,.next{display:none}.letter{padding:30px}.letter p{color:black}body{background:white}}
 @media(prefers-reduced-motion:no-preference){.ring{animation:enter .4s ease-out}@keyframes enter{from{opacity:.2;transform:scale(.88)}to{opacity:1;transform:scale(1)}}}
+.portals{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin-top:14px;padding-top:15px;border-top:1px solid var(--edge)}
+.portals a{font-size:12px;text-decoration:none;text-transform:capitalize;color:#54667c;background:#eef4f6;padding:9px;border-radius:9px}
+.portals .selected,.portals a:hover{background:#d8f5ef;color:#006e61}
+.controls{margin:16px 0 4px;gap:8px}
+.controls button,.tools button{font-size:13px}
+#results button,#files button{width:100%;margin:6px 0;text-align:left;justify-content:start}
+#wd .reg{display:grid;grid-template-columns:1fr 1fr;padding:8px}
+#wd label{margin:4px}.reg label{margin:8px 0}details{padding:6px 0}
+.pass{max-width:410px;background:linear-gradient(125deg,#e3faf3,#fff);padding:18px;border:1px solid #93cfc6;border-top:9px solid var(--green);border-radius:18px;margin:20px auto}
+.pass .row>div{max-width:65%;overflow-wrap:anywhere}
+.pass h2{font-size:17px}
+.pass .row{margin-bottom:12px}
+.headshot{border-radius:14px;width:80px;height:80px;object-fit:cover}
+@media screen and (min-width:900px){
+.signed:not(.compact) nav{position:fixed;top:76px;bottom:0;width:231px;overflow-y:auto;background:#f9fcfd;z-index:6;border-right:1px solid var(--edge);padding:12px}
+.signed header{position:sticky;top:0;z-index:7}
+.signed:not(.compact) nav button{flex-shrink:0;min-height:41px;font-size:13px;gap:10px;padding:10px 11px;margin:0}
+.signed:not(.compact) nav button:nth-child(n+5):before{content:none}
+.signed:not(.compact) main{margin-left:231px}
+.signed .sticky{top:78px}
+.signed:not(.compact) .brand{width:207px}
+}
+@media screen and (max-width:899px){
+.signed nav{overscroll-behavior-x:contain;overflow-x:auto}
+.signed nav button{flex:1 0 auto}
+.signed.menu nav{display:grid;grid-template-columns:1fr 1fr;overflow:visible}
+.signed.menu nav button{white-space:normal;text-align:left}
+}
+@media print{main:before{display:block;content:"RNS First Grade College  •  Attendance Management";padding:20px 0 22px 64px;background:url(/crest.webp) left center/52px auto no-repeat;font-size:18px;font-weight:bold;print-color-adjust:exact}.pass{break-inside:avoid}.pass svg{display:inline}.print-hide{display:none}td,th{white-space:normal;padding:3px;font-size:9px}.scroll{margin:8px 0}.paper{box-shadow:none}.pass{print-color-adjust:exact}}

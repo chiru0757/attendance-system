@@ -56,3 +56,17 @@ The website includes an installable web manifest. The Android folder contains a 
 ## Attribution
 
 The crest is from the college discipline portal in chiru0757/discipline-management. The bundled QR encoder and licence terms are in qr.js and NOTICE.txt.
+
+## Version 4
+
+Choose the college sign-in page or use /login/admin for administrators and HODs, /login/faculty for teaching staff, /login/student for students and /login/parent for parents. Permissions come from the account. Create faculty and assign sections in Faculty Management. Academic Management includes the semester wizard, holiday settings and promotion.
+
+In Students, select a section to see roll numbers and provisional register numbers. Use Allocate section to move students, Auto roll numbers to intentionally replace the roll order, and Correct IDs for comma-separated current and verified register numbers. Changes keep student identity and previous marks linked. Logins do not change when a register number changes. Graduation deactivates students. Review provisional IDs before issuing accounts or cards.
+
+Timetable schedules classes across selected weekdays for up to 180 days and 90 registers per series. Language groups and lab batches filter the roster. Only one register per period per section is supported. Use separate slots for simultaneous language groups. Annual holiday skips can be enabled for 26 January, 15 August and 2 October. Use calendar import for campus holidays. Each all-day DTSTART is treated as one date. Existing periods remain in place.
+
+Take Attendance accepts device-exported register number and timestamp pairs in IST. Review matches before submission. No biometric samples are needed. Parent accounts receive linked attendance alerts inside the app. The bell checks for updates while the app is open. External delivery requires a separate provider. No messages are sent automatically.
+
+Attendance Records includes the monthly report and correction history. Students and staff can print reports using Save as PDF. Widget selections and read indicators are stored per account on this browser.
+
+Optional cloud storage uses a private R2 bucket bound as BUCKET. A copy is triggered by the first authenticated dashboard load each IST day. Backup & Restore also supports manual snapshots, downloads and restoring marks from a previous submitted D1 register. Cloud exports are for recovery by the database administrator. They exclude credentials and private attachments. Use a separate bucket for each deployment and define a retention policy before use. The standalone Worker needs a private R2 binding to enable these controls.

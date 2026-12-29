@@ -36,7 +36,7 @@ const empty={groups:[],subjects:[],people:[],holidays:[],limit:75}
 async function api(req,env){
   check(req.method==='POST'&&req.headers.get('content-type')==='application/json')
   valid(Number(req.headers.get('content-length')||0)<1000000,'Request too large')
-  const b=await req.json(), op=b.op, now=Date.now(),db=env.DB
+  const b=await req.json(), now=Date.now(),db=env.DB;let op=b.op
   const sql=(s,...args)=>args.length?db.prepare(s).bind(...args):db.prepare(s)
   const rows=async(...args)=>(await sql(...args).all()).results
   if(op==='load'){
@@ -76,6 +76,7 @@ async function api(req,env){
       if(u)await sql('UPDATE staff_accounts SET failed=(failed+1)%6,retry=CASE WHEN failed>=5 THEN ? ELSE 0 END WHERE login=?',now+600000,u.login).run()
       check(false,'Invalid login or inactive account',401)
     }
+    if(b.portal)check(({admin:['Super Admin','HOD'],faculty:['Faculty'],student:['Student'],parent:['Parent']})[b.portal]?.includes(u.role),'Choose the correct portal for your account')
     const token=uuid()
     await db.batch([sql('UPDATE staff_accounts SET token=?, expires=?, failed=0,retry=0 WHERE login=? AND hash=?',token,now+28800000,u.login,h),audit(u.login,'Signed in')])
     return json({ok:true},cookie(token))
@@ -119,6 +120,7 @@ async function api(req,env){
     for(const row of await rows(query+' ORDER BY d,p',...args)){
       const r=unpack(row)
       if(!canRead(r))continue
+      if(student){delete r.cover;delete r.edits}
       if(student)r.m=r.done?{[scope[0]]:r.m[scope[0]]}:{}
       else Object.keys(r.m).forEach(k=>seen.add(+k))
       r.requests=r.requests.filter(x=>manager||(student?x.i===scope[0]:x.by===actor))
@@ -132,12 +134,45 @@ async function api(req,env){
       groups:groups.map((x,i)=>allowed(i)||sessions.some(r=>r.g===i)?x:null),sessions,staff,rev:meta.rev,
       me:{name:u.name,login:actor,role:u.role,scope},log:history.map(x=>[x.at,x.actor,x.detail])})
   }
+  if(op==='portrait'){
+    check(Number.isInteger(b.i)&&people[b.i]&&(student?scope[0]===b.i:allowed(people[b.i].g)))
+    const key='student:'+b.i
+    if(b.photo){
+      check(admin)
+      valid(/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(b.photo)&&b.photo.length<150000)
+      await sql('INSERT OR REPLACE INTO media VALUES(?,?)',key,b.photo).run()
+    }
+    return json(await sql('SELECT body FROM media WHERE key=?',key).first()||{})
+  }
+  if(op==='archives'||op==='archive'||op==='saveCloud'){
+    check(admin);check(env.BUCKET,'Cloud storage is unavailable',503)
+    if(op==='saveCloud')return json({key:await archive(env,true)})
+    if(op==='archives'){
+      const list=await env.BUCKET.list({prefix:'attendance/'})
+      return json(list.objects.map(o=>o.key).sort().reverse())
+    }
+    const key=clean(b.key,140)
+    check(key.startsWith('attendance/'))
+    const item=await env.BUCKET.get(key)
+    valid(item,'Backup unavailable')
+    return json(await item.json())
+  }
+  if(op==='restorePeriod'){
+    check(admin)
+    const id=clean(b.id),stored=await sql('SELECT * FROM snapshots WHERE k=? AND version=?','periods:'+id,b.version).first()
+    const current=await sql('SELECT * FROM periods WHERE id=?',id).first()
+    valid(stored&&current,'Only an existing submitted register can be restored')
+    const earlier=JSON.parse(stored.body),present=unpack(current)
+    valid(earlier.done&&present.done&&Object.keys(earlier.m).join()===Object.keys(present.m).join(),'Matching submitted rosters required')
+    b.op='mark';b.m=earlier.m;b.done=true;b.reason='Restore v'+b.version+' '+clean(b.reason,150)
+    op='mark'
+  }
   if(op==='bulk'){
     check(admin)
     valid(Array.isArray(b.items)&&b.items.length>0&&b.items.length<=35)
     const entries=[]
     for(const i of b.items){
-      valid(Number.isInteger(i)&&people[i]&&!people[i].off)
+      valid(Number.isInteger(i)&&people[i]&&!people[i].off&&!people[i].pending)
       const name=people[i].name, user=people[i].reg.toLowerCase(),code=uuid()
       valid(/^[a-z0-9._@-]+$/.test(user),'Use valid register numbers for bulk accounts')
       entries.push({name,user,code,i,hash:await fingerprint(code)})
@@ -202,8 +237,55 @@ async function api(req,env){
   }
   const fresh=n=>check(b.rev===n,'This register changed. Refresh before retrying.',409)
   const changed=result=>check(result.meta.changes,'This record changed. Refresh first.',409)
-  if(['group','subject','student','import','limit','holiday','promote','policy','year','mentor'].includes(op)){
+  if(['academic','holidays','allocate','correctIds','group','subject','student','import','limit','holiday','promote','policy','year','mentor'].includes(op)){
     check(admin);fresh(meta.rev)
+    if(op==='academic'){
+      valid(/^20\d\d-\d\d$/.test(b.year)&&Number.isInteger(b.sem)&&b.sem>=1&&b.sem<=12)
+      const course=clean(b.course,25).toUpperCase()
+      const parts=clean(b.sections,100).split(',').map(x=>clean(x,12).toUpperCase())
+      const subjectsList=b.subjects?clean(b.subjects,700).split(',').map(x=>clean(x)): []
+      for(const suffix of parts){
+        const name=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'][b.sem]+' '+course+' '+suffix
+        if(!groups.includes(name))groups.push(name)
+      }
+      for(const sub of subjectsList)if(!subjects.includes(sub))subjects.push(sub)
+      data.year=b.year;data.years=[...new Set([...(data.years||[]),b.year])]
+    }
+    if(op==='allocate'){
+      valid(Array.isArray(b.ids)&&b.ids.length&&b.ids.every(i=>Number.isInteger(i)&&people[i]))
+      valid(['move','graduate','number'].includes(b.action))
+      if(b.action!=='graduate')valid(Number.isInteger(b.g)&&groups[b.g])
+      if(b.action==='number')valid(b.ids.every(i=>people[i].g===b.g),'Choose a single section')
+      let next=1
+      if(b.action==='move')next=1+Math.max(0,...people.filter(a=>a.g===b.g).map(a=>a.roll||0))
+      for(const i of b.ids){
+        let a=people[i]
+        if(b.action==='graduate'){a.off=true;a.graduated=true}
+        else{a.g=b.g;a.roll=next++;a.off=false;a.graduated=false}
+      }
+    }
+    if(op==='correctIds'){
+      valid(Array.isArray(b.pairs)&&b.pairs.length>0&&b.pairs.length<=1500)
+      const seen=new Set()
+      for(const pair of b.pairs){
+        const i=people.findIndex(a=>a.reg===pair[0])
+        const reg=clean(pair[1],40).toUpperCase()
+        valid(i>=0&&!seen.has(i)&&/^[A-Z0-9._/-]+$/.test(reg),'Check duplicate or unknown register numbers')
+        seen.add(i)
+        if(people[i].reg!==reg){
+          valid(!people.some(a=>a.reg===reg),'Register number already in use')
+          valid(!await sql('SELECT reg FROM cases WHERE reg IN (?,?)',people[i].reg,reg).first(),'Reconcile discipline records before changing this number')
+        }
+        Object.assign(people[i],{reg,provisional:false,pending:false})
+      }
+    }
+    if(op==='holidays'){
+      if(typeof b.fixed==='boolean')data.fixed=b.fixed
+      valid(Array.isArray(b.days)&&(b.days.length||typeof b.fixed==='boolean')&&b.days.length<=366)
+      const days=b.days.map(date)
+      valid(!await sql('SELECT 1 FROM periods WHERE d IN (SELECT value FROM json_each(?)) LIMIT 1',JSON.stringify(days)).first(),'A selected holiday already has a scheduled period. Review it first.')
+      data.holidays=[...new Set([...holidays,...days])].sort()
+    }
     if(op==='policy'){valid(Number.isInteger(b.hours)&&b.hours>=0&&b.hours<=720);data.lockHours=b.hours}
     if(op==='year'){
       valid(/^20[0-9]{2}-[0-9]{2}$/.test(b.year),'Use YYYY-YY')
@@ -224,7 +306,11 @@ async function api(req,env){
       if(holidays.includes(b.d))data.holidays=holidays.filter(d=>d!==b.d)
       else {valid(!await sql('SELECT id FROM periods WHERE d=? LIMIT 1',b.d).first(),'A class exists on that date');holidays.push(b.d)}
     }
-    if(op==='promote'){valid(groups[b.from]&&groups[b.to]&&b.from!==b.to);people.forEach(a=>{if(a.g===b.from&&!a.off)a.g=b.to})}
+    if(op==='promote'){
+      valid(Number.isInteger(b.from)&&Number.isInteger(b.to)&&groups[b.from]&&groups[b.to]&&b.from!==b.to)
+      let max=Math.max(0,...people.filter(p=>p.g===b.to).map(p=>p.roll||0))
+      people.filter(a=>a.g===b.from&&!a.off).sort((a,b)=>(a.roll||0)-(b.roll||0)).forEach(a=>{a.g=b.to;a.roll=++max})
+    }
     if(op==='import'||op==='student'){
       let items=op==='student'?[b]:b.items
       valid(Array.isArray(items)&&items.length&&items.length<=1500)
@@ -232,7 +318,10 @@ async function api(req,env){
         let id=op==='student'?b.i:-1,reg=clean(a.reg,40).toUpperCase()
         valid(Number.isInteger(a.g)&&groups[a.g]&&(id===-1||Number.isInteger(id)&&people[id]),'Choose a valid section')
         valid(!people.some((p,j)=>p.reg===reg&&id!==j),'Duplicate register number '+reg)
-        people[id===-1?people.length:id]={reg,name:clean(a.name),g:a.g,off:!!a.off}
+        const prior=id===-1?{}:people[id]
+        if(prior.g!==a.g)prior.roll=1+Math.max(0,...people.filter(p=>p.g===a.g).map(p=>p.roll||0))
+        if(!a.off)prior.graduated=false
+        people[id===-1?people.length:id]={...prior,reg,name:clean(a.name),g:a.g,off:!!a.off,provisional:!!prior.provisional&&a.verified!==true}
       }
     }
     changed(await sql('UPDATE college SET rev=rev+1,body=? WHERE rev=?',JSON.stringify(data),meta.rev).run())
@@ -247,23 +336,26 @@ async function api(req,env){
     let start=Date.parse(date(b.d)),end=Date.parse(date(b.end))
     valid(end>=start&&end-start<=180*86400000,'Choose up to 180 days')
     let queries=[]
+    const weekdays=b.weekdays||[new Date(start).getUTCDay()]
+    valid(Array.isArray(weekdays)&&weekdays.length&&weekdays.every(i=>Number.isInteger(i)&&i>=0&&i<=6))
     const targets=[b.g,...(b.extra||[])]
     valid(targets.length<=3&&(!b.batch||targets.length===1),'Use either combined classes or a lab batch')
     for(const section of targets){
     check(Number.isInteger(section)&&groups[section]&&allowed(section))
     if(section!==b.g)await checkTeacher(section,b.teacher)
     let m={}
-    people.forEach((a,i)=>{if(!a.off&&a.g===section&&(!b.batch||b.batch.includes(i)))m[i]=0})
+    people.forEach((a,i)=>{if(!a.off&&a.g===section&&(!b.language||a.language===b.language)&&(!b.batch||b.batch.includes(i)))m[i]=0})
     valid(Object.keys(m).length,'Add active students first')
     valid(/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time))
-    for(let x=start;x<=end;x+=604800000){
+    for(let x=start;x<=end;x+=86400000){
+      if(!weekdays.includes(new Date(x).getUTCDay()))continue
       const d=iso(x)
-      if(holidays.includes(d))continue
-      let r={id:uuid(),year:data.year||"Earlier",g:section,combined:targets.length>1,s:b.s,p:b.p,teacher:b.teacher,d,m,done:false,requests:[],time:clean(b.time,10),batch:!!b.batch}
+      if(holidays.includes(d)||data.fixed&&['01-26','08-15','10-02'].includes(d.slice(5)))continue
+      let r={id:uuid(),year:data.year||"Earlier",g:section,language:b.language?clean(b.language,25):'',combined:targets.length>1,s:b.s,p:b.p,teacher:b.teacher,d,m,done:false,requests:[],time:clean(b.time,10),batch:!!b.batch}
       queries.push(sql('INSERT INTO periods VALUES(?,?,?,?,?,0,?)',r.id,r.g,d,r.p,r.teacher,JSON.stringify(r)))
     }
     }
-    valid(queries.length,'Selected dates are holidays')
+    valid(queries.length&&queries.length<=90,'Select between 1 and 90 periods per series, excluding holidays')
     try{await db.batch([...queries,log('Scheduled '+queries.length+' classes for '+groups[b.g]+' on '+b.d)])}
     catch{check(false,'Period already scheduled or unable to save the series',409)}
     return json({count:queries.length})
@@ -297,7 +389,14 @@ async function api(req,env){
   }
   fresh(r.rev)
   let detail=groups[r.g]+' '+r.d+' P'+r.p+' '+op
-  if(op==='substitute'){
+  const before={...r.m},submitted=r.done
+  if(op==='cover'){
+    check(u.role==='Faculty'&&!r.done&&!r.cover)
+    r.cover={by:actor,reason:clean(b.reason,200)}
+  }else if(op==='decline'){
+    check(manager&&r.cover&&!r.done);delete r.cover
+  }else if(op==='substitute'){
+    delete r.cover
     check(manager&&!r.done);await checkTeacher(r.g,b.teacher);r.teacher=b.teacher;detail+=' '+r.teacher
   }else if(op==='cancel'){
     check(manager&&!r.done)
@@ -330,15 +429,37 @@ async function api(req,env){
     if(b.yes)r.m[x.i]=x.v
     x.state=b.yes?'Approved':'Rejected';detail+=' '+people[x.i].reg+' '+x.state+' '+x.old+'→'+x.v
   }else check(false)
+  if(submitted&&['mark','decide'].includes(op)){
+    r.edits=r.edits||[]
+    for(const i in before)if(before[i]!==r.m[i])r.edits.push({i:+i,from:before[i],to:r.m[i],by:actor,at:new Date().toISOString(),reason:op==='decide'?'Approved request':b.reason})
+  }
   changed(await sql('UPDATE periods SET rev=rev+1,teacher=?,body=? WHERE id=? AND rev=?',r.teacher,JSON.stringify(r),r.id,r.rev).run())
   await log(detail).run()
   return json({})
 }
-export default {async fetch(req,env){
+async function archive(env,manual=false){
+  if(!env.BUCKET)return
+  const db=env.DB,stamp=new Date().toISOString()
+  const key='attendance/'+iso(Date.now())+(manual?'-'+stamp.replace(/[:.]/g,'-'):'-daily')+'.json'
+  const query=async s=>(await db.prepare(s).all()).results
+  const meta=await db.prepare('SELECT * FROM college WHERE id=1').first()
+  const payload={created:stamp,rev:meta.rev,college:JSON.parse(meta.body),
+    periods:await query('SELECT * FROM periods'),cases:await query('SELECT * FROM cases'),
+    accounts:await query('SELECT login,name,role,scope,disabled FROM staff_accounts'),
+    history:await query('SELECT * FROM history')}
+  await env.BUCKET.put(key,JSON.stringify(payload),{httpMetadata:{contentType:'application/json'}})
+  return key
+}
+export default {async fetch(req,env,ctx){
   const path=new URL(req.url).pathname
   try{
     if(path==='/crest.webp')return new Response(Uint8Array.from(atob(crest),c=>c.charCodeAt(0)),{headers:{'content-type':'image/webp'}})
-    if(path==='/api'){check(!req.headers.get('sec-fetch-site')||['same-origin','none'].includes(req.headers.get('sec-fetch-site')));return await api(req,env)}
+    if(path==='/api'){check(!req.headers.get('sec-fetch-site')||['same-origin','none'].includes(req.headers.get('sec-fetch-site')));const result=await api(req,env)
+      if(result.ok&&env.BUCKET&&ctx&&req.headers.get('cookie')?.includes('__Host-rns=')&&req.headers.get('x-rns-action')==='load'){
+        const user=await env.DB.prepare('SELECT 1 FROM staff_accounts WHERE token=? AND disabled=0 AND expires>?').bind(req.headers.get('cookie').match(/__Host-rns=([^;]+)/)?.[1]||'',Date.now()).first()
+        if(user)ctx.waitUntil((async()=>{if(!await env.BUCKET.head('attendance/'+iso(Date.now())+'-daily.json'))await archive(env)})())
+      }
+      return result}
     if(path==='/sw.js')return new Response(sw,{headers:{'Content-Type':'text/javascript'}})
     if(path==='/manifest.webmanifest')return Response.json({name:'RNS Attend',short_name:'Attend',start_url:'/',display:'standalone',theme_color:'#007e71',background_color:'#f5f8fa',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml'}]})
     if(path==='/icon.svg')return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#007e71"/><path d="M20 50l20 20 40-40" fill="none" stroke="white" stroke-width="10"/></svg>',{headers:{'content-type':'image/svg+xml'}})

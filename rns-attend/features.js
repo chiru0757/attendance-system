@@ -14,7 +14,7 @@ function statusView(){
   let unread=db.requests.filter(x=>manager()?x.state==='Pending':x.state!=='Pending').length
   let assigned=Object.entries(db.mentors||{}).filter(([k,v])=>v===db.me.login).map(([k])=>db.groups[k]).filter(Boolean)
   return '<div class="row tools"><div><b>Hello, '+esc(db.me.name)+'</b><small>'+(assigned.length?'Class teacher · '+esc(assigned.join(', ')):role()+' · '+(db.year||'All academic years'))+'</small></div><div class=bar>'+
-    (role()==='Student'?btn('Scan QR','studentScan()','primary'):'')+btn('Notifications ('+(unread+a.length)+')','alerts()')+btn('Account','accountMenu()')+'</div></div>'+
+    (role()==='Student'?btn('Scan QR','studentScan()','primary'):'')+btn('Search','findAnything()')+btn('Widgets','widgets()')+btn('&#128276; '+unreadCount(),"go('Notifications')")+btn('Account','accountMenu()')+'</div></div>'+
     (r?'<div class="row next"><div><b>'+(r.time<=time?'Latest pending class':'Next class')+' · '+esc(r.time)+'</b><p>'+esc(db.groups[r.g]+' · '+db.subjects[r.s])+' · P'+r.p+'</p></div>'+(isStu()?(r.scanned?'Scan received':'Awaiting submission'):btn('Open register','openMark('+db.sessions.indexOf(r)+')'))+'</div>':'')
 }
 function alerts(){
@@ -100,7 +100,7 @@ function bulk(){
   if(!db.groups.length)return toast('Add a class first')
   dialog('Activate a class',select('Section','bg',db.groups,0)+'<p>Creates logins for active students without accounts. Save the one-time activation CSV privately and issue each student only their own code.</p>',async()=>{
     const gr=+$('bg').value,existing=new Set(db.staff.filter(x=>x.role==='Student').map(x=>JSON.parse(x.scope)[0]))
-    let ids=db.people.map((a,i)=>a.g===gr&&!a.off&&!existing.has(i)?i:-1).filter(i=>i>=0)
+    let ids=db.people.map((a,i)=>a.g===gr&&!a.off&&!a.pending&&!existing.has(i)?i:-1).filter(i=>i>=0)
     if(!ids.length)return toast('No new accounts needed')
     const rows=[]
     try{while(ids.length)rows.push(...(await api('bulk',{items:ids.splice(0,30)})).accounts)}
@@ -143,7 +143,8 @@ function discipline(){
 }
 function profileView(i){
   const a=db.people[i],v=historyFor(i),events=db.discipline?.[a.reg]||[]
-  panel(esc(a.name),'<p>'+esc(a.reg+' · '+db.groups[a.g])+'</p><h2>'+pct(v)+' attendance</h2><p>'+v.length+' classes · '+v.filter(x=>x===2).length+' late arrivals</p>'+eligibility(v)+(manager()?'<br><br><h3>Discipline · imported records</h3>'+table('Case|Category|IST|Status',events.map(r=>r.map(esc))):''))
+  panel(esc(a.name),'<div id=portrait></div>'+(admin()?'<label>Student photo<input type=file accept="image/*" onchange="attachPhoto('+i+',this)"></label>':'')+'<div class=bar>'+btn('Individual PDF',"$('modal').close();studentReport("+i+")")+'</div><p>'+esc(a.reg+' · '+db.groups[a.g])+'</p><h2>'+pct(v)+' attendance</h2><p>'+v.length+' classes · '+v.filter(x=>x===2).length+' late arrivals</p>'+eligibility(v)+(manager()?'<br><br><h3>Discipline · imported records</h3>'+table('Case|Category|IST|Status',events.map(r=>r.map(esc))):''))
+  portrait(i)
 }
 function insights(list){
   if(isStu())return ''
@@ -229,7 +230,7 @@ function classroomQR(){
   update();review(false)
 }
 function qrActions(r){
-  return !r.done&&!r.locked&&r.d===day()?'<div class=bar>'+btn('Class QR','classroomQR()','light')+btn('Scan ID','cardScan()')+btn('All absent','allMark(1)')+btn('All present','allMark(0)')+'</div>':''
+  return !r.done&&!r.locked&&r.d<=day()?'<div class=bar>'+btn('Device CSV','deviceImport()')+(r.d===day()?btn('Class QR','classroomQR()','light'):'')+btn('Scan ID','cardScan()')+btn('All absent','allMark(1)')+btn('All present','allMark(0)')+'</div>':''
 }
 function allMark(v){if(confirm('Set every mark to '+labels[v]+'?')){Object.keys(marks).forEach(i=>marks[i]=v);stash();render()}}
 async function watch(){
