@@ -14,9 +14,9 @@ const DB={
   }
 }
 const key=crypto.randomUUID(),password=crypto.randomUUID()
-const cookies={}
+const cookies={},testEnv={}
 async function call(user,op,data={},expected=200){
-  const r=await app.fetch(new Request('https://local/api',{method:'POST',headers:{'content-type':'application/json',cookie:cookies[user]||''},body:JSON.stringify({op,...data})}),{DB,SETUP_KEY:key})
+  const r=await app.fetch(new Request('https://local/api',{method:'POST',headers:{'content-type':'application/json',cookie:cookies[user]||''},body:JSON.stringify({op,...data})}),{DB,SETUP_KEY:key,...testEnv})
   const body=await r.text()
   assert.equal(r.status,expected,op+' '+user+' '+body.slice(0,100))
   if(r.headers.has('set-cookie'))cookies[user]=r.headers.get('set-cookie').split(';')[0]
@@ -124,3 +124,76 @@ assert.equal(scheduled.count,2)
 await call('teacher','archive',{key:'attendance/fake.json'},403)
 await call('teacher','portrait',{i:120},403)
 console.log('Passed portal permissions, assignments, holiday skips, weekly timetable, substitutes and restore tests')
+const devices=await call('admin','devices')
+const current=devices.active.find(a=>a.login==='other')
+assert.ok(current && !current.token)
+assert.equal((await call('student','devices')).active.length,0)
+await call('head','revoke',current,403)
+await call('admin','revoke',current)
+assert.equal((await load('other')).me,undefined)
+const revised=(await load('admin')).sessions.find(x=>x.id===period.id)
+const medical={id:period.id,rev:revised.rev,done:true,m:{...revised.m,1:5}}
+await call('admin','mark',{...medical,expectedLogin:'teacher'},403)
+await call('admin','mark',medical)
+assert.equal((await load('parent')).sessions.find(x=>x.id===period.id).m[1],5)
+await call('admin','mark',medical,409)
+await call('admin','group',{name:'VII BCA C',rev:(await load('admin')).rev})
+const nowState=await load('admin')
+const move={rev:nowState.rev,year:'2027-28',moves:[{from:0,to:1}]}
+await call('head','rollover',move,403)
+await call('admin','rollover',move,400)
+await call('admin','rollover',{...move,moves:[{from:2,to:3}]})
+const after=await load('admin')
+assert.equal(after.people[23].g,3)
+assert.equal(after.people.length,nowState.people.length)
+assert.deepEqual(after.sessions,nowState.sessions)
+assert.ok(after.years.includes('2026-27'))
+await call('anon','emailStart',{login:'parent'},503)
+const realFetch=globalThis.fetch
+let sent=[]
+globalThis.fetch=async(url,args)=>{
+  assert.equal(url,'https://api.resend.com/emails')
+  sent.push(JSON.parse(args.body).text.match(/\d{8}/)[0])
+  return new Response('{}')
+}
+try{
+  Object.assign(testEnv,{RESEND_API_KEY:crypto.randomUUID(),RECOVERY_FROM:'test@example.invalid'})
+  const email='parent@example.invalid'
+  await call('parent','verifyStart',{email,current:password})
+  await call('parent','verifyFinish',{pin:sent[0]})
+  assert.equal((await call('parent','devices')).verified,true)
+  const user={login:'parent'}
+  await call('anon','emailStart',user)
+  await call('anon','emailStart',user)
+  assert.equal(sent.length,2)
+  const reset={...user,pin:sent[1],password:crypto.randomUUID()}
+  await call('anon','emailFinish',{...reset,pin:'invalid'},403)
+  await call('anon','emailFinish',reset)
+  await call('anon','emailFinish',reset,403)
+  assert.equal((await load('parent')).me,undefined)
+  await call('parent','login',reset)
+  await call('anon','emailStart',user)
+  for(let i=0;i<5;i++)await call('anon','emailFinish',{...reset,pin:'wrong'},403)
+  await call('anon','emailFinish',{...reset,pin:sent.at(-1)},403)
+}finally{globalThis.fetch=realFetch}
+console.log('Passed session revocation, medical leave, queue identity, rollover and mock email verification, limits and replay tests')
+const checkQueue=new Function('state','assert','sessionStorage','document',script+`
+return (async()=>{
+  db=state;rawSessions=db.sessions;edit=-1
+  let sent=0
+  const first=rawSessions[0],key=draftKey(first)
+  sessionStorage.setItem(key,JSON.stringify({id:first.id,queued:true,rev:0}))
+  api=async(op,data)=>{assert.equal(data.expectedLogin,db.me.login);sent++;throw Object.assign(Error('Conflict'),{status:409})}
+  refresh=async()=>{};toast=()=>{}
+  await sync();await sync()
+  assert.equal(sent,1)
+  assert.ok(pendingMarks()[0].conflict)
+  api=async()=>{sent++}
+  await sync(true)
+  assert.equal(sent,2);assert.equal(pendingMarks().length,0)
+  assert.ok(comparison(records()).includes('Monthly attendance'))
+  assert.equal(rate([5,0,3,2]),75)
+})()`)
+const store={getItem(k){return this[k]},setItem(k,v){this[k]=v},removeItem(k){delete this[k]}}
+await checkQueue(after,assert,store,{getElementById:()=>({open:false})})
+console.log('Passed conflict retry, comparison and eligibility tests')

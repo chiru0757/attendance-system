@@ -8,7 +8,7 @@ let languageFilter='',recordMonth='',cardTarget=null
 function students(){
   const all=roster(),list=all.filter(a=>!languageFilter||a.language===languageFilter)
   return '<section><div class=row><h2>Students · '+list.length+'</h2><div class=bar>'+search()+'<select aria-label="Language filter" onchange="languageFilter=this.value;render()"><option value="">All languages</option>'+[...new Set(db.people.filter(Boolean).map(p=>p.language).filter(Boolean))].map(x=>'<option value="'+esc(x)+'" '+(languageFilter===x?'selected':'')+'>'+esc(langName(x))+'</option>').join('')+'</select>'+
-  (admin()?btn('Import CSV','importForm()')+btn('+ Student','person()','primary'):'')+'</div></div>'+
+  (admin()?btn('Import Excel / CSV','importForm()')+btn('+ Student','person()','primary'):'')+'</div></div>'+
   (admin()?'<div class="bar controls">'+btn('Allocate section',"allocateForm('move')")+btn('Auto roll numbers',"allocateForm('number')")+btn('Correct IDs','fixNumbers()')+btn('Graduate',"allocateForm('graduate')")+btn('Export roster','exportRoster()')+'</div>':'')+
   table('Roll|Register no.|Student|Section|Language|Attendance|Status|Actions',list.map(a=>[a.roll||'—',esc(a.reg)+(a.provisional?' '+badge('Provisional',colors[2]):''),btn(esc(a.name),'profileView('+a.i+')'),esc(db.groups[a.g]),esc(langName(a.language)),pct(historyFor(a.i)),a.off?badge(a.graduated?'Graduated':'Inactive',colors[2]):badge('Active'),'<div class=bar>'+btn('Report','studentReport('+a.i+')')+(admin()?btn('Edit','person('+a.i+')')+btn('ID card','studentCard('+a.i+')'):'')+'</div>']))+'</section>'
 }
@@ -44,7 +44,7 @@ function facultyPage(){
  return '<section><div class=row><h2>Faculty & HODs · '+people.length+'</h2><div class=bar>'+search()+btn('+ Add faculty','account()','primary')+'</div></div><p>Assign sections here, then schedule periods in Timetable.</p>'+table('Name|Login|Role|Sections|Status|Manage',people.map(x=>[esc(x.name),esc(x.login),x.role,esc(JSON.parse(x.scope).map(i=>db.groups[i]).join(', ')),x.disabled?'Inactive':'Active','<div class=bar>'+btn('Sections','account('+x.i+')')+btn('Password','passwordForm('+x.i+')')+btn('ID card','staffCard('+x.i+')')+btn(x.disabled?'Enable':'Disable','disable('+x.i+')')+'</div>']))+'</section>'
 }
 function academics(){
- return '<section><div class=row><h2>Academic setup · '+esc(db.year||'Choose year')+'</h2>'+btn('Setup wizard','wizard()','primary')+'</div><div class="bar controls">'+btn('Add section','addItem(false)')+btn('Add subject','addItem(true)')+btn('Class teacher','mentor()')+btn('Promote class','promote()')+btn('Holidays','holiday()')+btn('Import holiday dates','holidaysForm()')+btn('Annual holidays · '+(db.fixed?'On':'Off'),'annualHolidays()')+btn('Eligibility '+db.limit+'%','limitForm()')+'</div><p>Subjects · '+esc(db.subjects.join(', ')||'Add a subject to begin scheduling')+'</p><p>Holidays · '+esc(db.holidays.join(', ')||'No dates entered')+'</p>'+table('Section|Active students|Faculty assigned|Class teacher',db.groups.map((x,i)=>[esc(x),db.people.filter(a=>!a.off&&a.g===i).length,facultyFor(i).length,esc(db.mentors?.[i]||'—')]))+'</section>'
+ return '<section><div class=row><h2>Academic setup · '+esc(db.year||'Choose year')+'</h2>'+btn('Setup wizard','wizard()','primary')+'</div><div class="bar controls">'+btn('Add section','addItem(false)')+btn('Add subject','addItem(true)')+btn('Class teacher','mentor()')+btn('Promote class','promote()')+btn('Year rollover','rollover()')+btn('Holidays','holiday()')+btn('Import holiday dates','holidaysForm()')+btn('Annual holidays · '+(db.fixed?'On':'Off'),'annualHolidays()')+btn('Eligibility '+db.limit+'%','limitForm()')+'</div><p>Subjects · '+esc(db.subjects.join(', ')||'Add a subject to begin scheduling')+'</p><p>Holidays · '+esc(db.holidays.join(', ')||'No dates entered')+'</p>'+table('Section|Active students|Faculty assigned|Class teacher',db.groups.map((x,i)=>[esc(x),db.people.filter(a=>!a.off&&a.g===i).length,facultyFor(i).length,esc(db.mentors?.[i]||'—')]))+'</section>'
 }
 function wizard(){
  dialog('Academic setup',field('Academic year','cy',db.year||'2026-27')+field('Course','cc','BCA')+field('Semester','cs',6,'number','min=1 max=12')+field('Sections separated by commas','cg','A, B, C')+'<label>Subjects, separated by commas<textarea id=cj></textarea></label><p>Matching section and subject names are reused.</p>',()=>mutate('academic',{year:$('cy').value,course:$('cc').value,sem:+$('cs').value,sections:$('cg').value,subjects:$('cj').value.trim()}))
@@ -137,7 +137,7 @@ function notificationList(){
  if(isStu()){
   let v=historyFor(student)
   if(v.length&&rate(v)<db.limit)items.push(['short'+v.length+pct(v),'Attendance below '+db.limit+'% · '+pct(v)])
-  for(const r of records().filter(r=>r.m[student]===1||r.m[student]===2||r.m[student]===4).slice(-30))items.push(['absence'+r.id,labels[r.m[student]]+' · '+r.d+' P'+r.p+' · '+db.subjects[r.s]])
+  for(const r of records().filter(r=>r.m[student]===1||r.m[student]===2||r.m[student]===4||r.m[student]===5).slice(-30))items.push(['absence'+r.id,labels[r.m[student]]+' · '+r.d+' P'+r.p+' · '+db.subjects[r.s]])
  }
  return items
 }

@@ -74,3 +74,34 @@ body.signed{position:relative;isolation:isolate}
 .signed.menu nav button{white-space:normal;text-align:left}
 }
 @media print{main:before{display:block;content:"RNS First Grade College  •  Attendance Management";padding:20px 0 22px 64px;background:url(/crest.webp) left center/52px auto no-repeat;font-size:18px;font-weight:bold;print-color-adjust:exact}.pass{break-inside:avoid}.pass svg{display:inline}.print-hide{display:none}td,th{white-space:normal;padding:3px;font-size:9px}.scroll{margin:8px 0}.paper{box-shadow:none}.pass{print-color-adjust:exact}}
+
+/* Attendance workspace */
+.signed{background:radial-gradient(ellipse at 92% 0,#d7efec,transparent 44rem),#f4f7fa;min-height:100vh}
+.signed header{backdrop-filter:blur(20px);background:#ffffffeb}
+.signed section{background:#ffffffeb;box-shadow:0 4px 18px #15354e06;border-radius:17px}
+.periodCard{background:linear-gradient(112deg,#113a4a,#006e65);color:white;border-radius:18px;margin-bottom:16px;padding:20px 24px}
+.periodCard small{color:#b4eadd;letter-spacing:.4px;font-weight:600}
+.periodCard .row{margin-top:8px;font-size:18px}
+.periodCard button{color:#045e53;background:white;border:0}
+.risks,.queue{padding:18px 20px;margin-bottom:16px}
+.signed .risks{border-left:4px solid #bd4052}
+.risks .row+.row{border-top:1px solid var(--edge);padding-top:10px;margin-top:10px}
+.queue{background:#fff2d8;border:1px solid #edc882;border-radius:14px}
+.compare{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:16px;margin:18px 0}
+.compare section{min-width:0}
+.metric{margin-top:19px;font-size:13px}
+.metric span{color:#476378;font-variant-numeric:tabular-nums}
+.track{background:#e9eff2;border-radius:8px;height:8px;margin-top:7px}
+.track i{display:block;height:100%;border-radius:8px;print-color-adjust:exact}
+.night img,.night canvas{filter:invert(1) hue-rotate(180deg)}
+:focus-visible{outline:3px solid #279d99;outline-offset:3px}
+@media(max-width:700px){
+ .mark td .bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .mark .choice{min-height:40px;font-size:13px;justify-content:center}
+ .periodCard{padding:16px}.periodCard .row{font-size:16px;gap:12px}
+ .tools .bar{width:100%;gap:6px}.tools button{flex:auto;justify-content:center}
+ .signed.menu nav{max-height:58vh;overflow-y:auto}
+ .signed input,.signed select,.login input{font-size:16px}
+ .login button.link{width:100%}
+}
+@media print{.queue,.periodCard{display:none}.compare{display:block}.metric{break-inside:avoid}}

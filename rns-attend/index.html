@@ -1,4 +1,4 @@
-<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#007e71"><title>RNS Attend</title>
+<!doctype html><html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#007e71"><title>RNS Attend 5.0</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f5f8fa;color:#14263c;font:14px Arial,sans-serif;--green:#007e71;--grey:#627187;--edge:#e1e7ed}main,header>div{max-width:1240px;margin:auto;padding:0 4%}header{background:white;border-bottom:1px solid var(--edge)}.row,nav,header>div,button,.brand{display:flex;align-items:center;gap:12px}.row,header>div{justify-content:space-between;flex-wrap:wrap}header>div{min-height:78px}.brand{font-size:21px;letter-spacing:-.8px;font-weight:750;gap:9px}.brand span{color:var(--green)}svg{vertical-align:middle;flex-shrink:0}small,p{display:block;color:var(--grey);font-size:13px;line-height:1.55;letter-spacing:0;font-weight:400;margin:4px 0}button,select,input{font:inherit;color:inherit;border:1px solid #dce3ea;background:white;border-radius:9px;padding:11px 14px;max-width:100%}button,select{cursor:pointer;font-weight:550}button{justify-content:center;gap:7px}button:hover,select:hover{border-color:var(--green);color:var(--green)}nav{gap:3px;overflow:auto}nav button{background:none;border:0;color:var(--grey);font-size:14px}nav .active,.light{background:#e1f6f1;color:var(--green)}.primary,.primary:hover{color:white;background:var(--green);border-color:transparent;box-shadow:0 2px 4px #007e7130}.primary:hover{background:#00665d}.title{margin:32px 0 23px}h1,h2,h3{margin:0;letter-spacing:-.6px}h1{font-size:30px;letter-spacing:-1px}h2{font-size:18px}h3{font-size:15px}.grid,.charts{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px}.charts{grid-template-columns:1.85fr 1fr}section{background:white;border-radius:16px;border:1px solid var(--edge);padding:22px;box-shadow:0 2px 4px #20334904;min-width:0}.stat{color:#536377;font-weight:500}.stat b{display:block;font-size:31px;letter-spacing:-1px;color:#15263c;margin:10px 0 0}.symbol{padding:10px;border-radius:11px}.scroll{overflow:auto;margin:15px -22px -13px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:15px 22px;border-top:1px solid #edf0f4}th{background:#f8fafb;color:var(--grey);font-size:12px;font-weight:550}td button{padding:7px 11px;font-size:13px}.badge{display:inline-block;border-radius:20px;font-size:12px;font-weight:600;padding:6px 10px}.ring{width:148px;height:148px;border-radius:50%;margin:15px auto;display:grid;place-items:center}.ring div{background:white;border-radius:50%;height:117px;width:117px;display:grid;place-content:center;text-align:center;font-size:28px;font-weight:bold}.dot{width:9px;height:9px;display:inline-block;border-radius:50%;margin-right:6px}.bar{display:flex;align-items:center;flex-wrap:wrap;gap:9px}label{color:var(--grey);font-size:13px}label>*{display:block;margin-top:6px;color:#14263c;font-size:14px}dialog{border:none;border-radius:17px;padding:26px;width:430px;max-width:93%;color:inherit}dialog::backdrop{background:#0d243966}dialog label{display:block;margin:15px 0}dialog input,dialog select{width:100%}footer{padding:22px 0 45px;color:var(--grey);font-size:12px}.sticky{position:sticky;top:0;z-index:2;background:white;padding:12px 0}.choice{padding:9px;border-color:#e2e8ed;color:#68788b}.choice.on{background:var(--c);color:white;border-color:transparent}.note{background:#fff6db;padding:13px;border-radius:9px;margin:12px 0;color:#835714}#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#14263c;color:white;padding:14px;border-radius:10px;z-index:5}#toast:empty{display:none}
 @media(max-width:1000px){nav{order:3;width:100%}header>div{padding-block:12px}.grid{grid-template-columns:1fr 1fr}.charts{grid-template-columns:1fr}.title{margin:22px 0}h1{font-size:25px}}
@@ -30,7 +30,7 @@ html:has(.night){background:#151515}
 <header><div><div class=brand><button id=collapse aria-label="Toggle navigation" onclick="document.body.classList.toggle(innerWidth<900?'menu':'compact')">☰</button><img src="/crest.webp" width=48 alt="RNS crest"><div>RNS <span>Attend</span><small>RNS First Grade College</small></div></div><nav id=nav></nav><div id=profile class=bar></div></div></header>
 <main id=app><p>Opening RNS Attend… <a href="/login">Go to sign in</a></p><noscript>Enable JavaScript in Chrome to sign in.</noscript></main><dialog id=modal></dialog><div id=toast></div>
 <script>
-const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),day=(n=0,d=new Date())=>new Date(+d+19800000+n*86400000).toISOString().slice(0,10),today=day(),fmt=(d,opt={day:'numeric',month:'short'})=>new Date(d+'T00:00').toLocaleDateString('en-IN',opt),long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),labels=['Present','Absent','Late','OD','Leave'],colors=['#078778','#d95159','#ba7105','#426dd2','#8958bd'],icons={Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Attendance:'M8 3H4v18h16V3h-4M8 2h8v4H8zM8 13l3 3 5-6',Students:'M15 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2M12 7a4 4 0 11-8 0 4 4 0 018 0M16 4a4 4 0 010 7M18 15q4 1 4 6',Reports:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',Requests:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',plus:'M12 5v14M5 12h14',ok:'M4 12l5 5L20 6',no:'M6 6l12 12M18 6L6 18',clock:'M12 3a9 9 0 100 18 9 9 0 100-18M12 7v5l4 2'}
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),day=(n=0,d=new Date())=>new Date(+d+19800000+n*86400000).toISOString().slice(0,10),today=day(),fmt=(d,opt={day:'numeric',month:'short'})=>new Date(d+'T00:00').toLocaleDateString('en-IN',opt),long=d=>fmt(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'}),labels=['Present','Absent','Late','OD','Leave','Medical'],colors=['#078778','#d95159','#ba7105','#426dd2','#8958bd','#146a96'],icons={Overview:'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',Attendance:'M8 3H4v18h16V3h-4M8 2h8v4H8zM8 13l3 3 5-6',Students:'M15 21v-2a5 5 0 00-5-5H7a5 5 0 00-5 5v2M12 7a4 4 0 11-8 0 4 4 0 018 0M16 4a4 4 0 010 7M18 15q4 1 4 6',Reports:'M3 3v18h18M8 16v-5m5 5V5m5 11V8',Requests:'M4 4h16v13H9l-5 4zM8 9h8m-8 4h5',plus:'M12 5v14M5 12h14',ok:'M4 12l5 5L20 6',no:'M6 6l12 12M18 6L6 18',clock:'M12 3a9 9 0 100 18 9 9 0 100-18M12 7v5l4 2'}
 const icon=k=>`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[k]}"/></svg>`,btn=(t,f,c='')=>`<button class="${c}" onclick="${f}">${t}</button>`,opts=(a,v)=>a.map((x,i)=>x==null?"":`<option value="${i}" ${v==i?'selected':''}>${esc(x)}</option>`).join(''),badge=(t,c=colors[0])=>`<span class=badge style="background:${c}14;color:${c}">${t}</span>`,table=(heads,rows,c='')=>`<div class=scroll><table class="${c}"><thead><tr>${heads.split('|').map(h=>'<th>'+h+'</th>').join('')}</tr></thead><tbody>${rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')||'<tr><td colspan=8>No matching records</td></tr>'}</tbody></table></div>`
 let db,page='Overview',g=-1,date=today,student=0,subject=-1,start='',edit=-1,marks={},q='',timer
 const role=()=>db.me.role,isStu=()=>['Student','Parent'].includes(role()),admin=()=>role()==='Super Admin',manager=()=>admin()||role()==='HOD',visible=r=>(g<0||r.g===g),records=()=>db.sessions.filter(r=>r.done&&visible(r)),values=r=>isStu()?[r.m[student]].filter(v=>v!=null):Object.values(r.m),rate=a=>a.length?100*a.filter(x=>[0,2,3].includes(x)).length/a.length:0,pct=a=>a.length?+rate(a).toFixed(1)+'%':'—'
@@ -42,14 +42,14 @@ let tabs=['Overview',...isStu()?[]:['Students'],...admin()?['Faculty','Academics
 $('profile').innerHTML=(db.photo?'<img class=avatar src="'+esc(db.photo)+'">':'')+btn(esc(db.me.name)+' · '+role(),'accountMenu()')+btn('Sign out','logout()')
 $('nav').innerHTML=tabs.map(t=>btn((icons[t]?icon(t):'')+(menuNames[t]||t),"go('"+t+"')",page===t?'active':'')).join('')
 let title=page==='Overview'?(isStu()?'My attendance':'Attendance overview'):(menuNames[page]||page),filter=isStu()||page==='Settings'?'':`<select aria-label="Section" onchange="g=+this.value;render()"><option value="-1">All sections</option>${opts(db.groups,g)}</select>`
-$('app').innerHTML=`<div class="row title"><div><h1>${title}</h1><p>${long(date)} · ${isStu()?esc(db.groups[db.people[student].g]):'RNS First Grade College'}</p></div><div class=bar>${edit<0?yearPicker()+filter:''}${page==='Overview'&&manager()?btn(icon('plus')+'Schedule class',"newSession()",'primary'):''}</div></div>`+({Timetable:timetable,Records:historyPage,Faculty:facultyPage,Academics:academics,Discipline:disciplinePage,Notifications:inbox,Backup:cloudPage,Calendar:calendar,Settings:settings,Overview:overview,Attendance:attendance,Students:students,Reports:reports,Requests:requests}[page])()+'<footer>RNS First Grade College · Late and OD count as attended. Leave counts as missed.</footer>'
+$('app').innerHTML=queueBar()+`<div class="row title"><div><h1>${title}</h1><p>${long(date)} · ${isStu()?esc(db.groups[db.people[student].g]):'RNS First Grade College'}</p></div><div class=bar>${edit<0?yearPicker()+filter:''}${page==='Overview'&&manager()?btn(icon('plus')+'Schedule class',"newSession()",'primary'):''}</div></div>`+({Timetable:timetable,Records:historyPage,Faculty:facultyPage,Academics:academics,Discipline:disciplinePage,Notifications:inbox,Backup:cloudPage,Calendar:calendar,Settings:settings,Overview:overview,Attendance:attendance,Students:students,Reports:reports,Requests:requests}[page])()+'<footer>RNS First Grade College · Late and OD count as attended. Leave and medical leave count as missed.</footer>'
 if(page==='Overview')document.querySelectorAll?.('#app > .grid,#app > .charts,#app > section:last-of-type').forEach((el,i)=>{if(!pref(i))el.style.display='none'})
 }
 function overview(){
 let rs=records(),a=rs.filter(r=>r.d===date).flatMap(values),counts=labels.map((_,i)=>a.filter(v=>v===i).length),pending=db.sessions.filter(r=>visible(r)&&r.d===date&&!r.done).length
 let data=Array.from({length:7},(_,i)=>{let d=day(i-6,new Date(date)),v=rs.filter(r=>r.d===d).flatMap(values);return {d,v,x:45+86*i,y:195-rate(v)*1.75}})
 let points=data.map(o=>o.x+','+o.y).join(' '),offset=0,gradient=counts.map((v,i)=>{let old=offset;offset+=100*v/(a.length||1);return colors[i]+' '+old+'% '+offset+'%'}).join(',')
-return statusView()+welcome()+`<div class=grid>${[[isStu()?'Classes today':'Students enrolled',isStu()?a.length:db.people.filter(x=>x&&visible(x)&&!x.off).length,'Students','#4467cf'],['Attendance rate',pct(a),'ok',colors[0]],['Absent marks',counts[1],'no',colors[1]],['Pending periods',pending,'clock',colors[2]]].map(([t,n,k,c])=>`<section class=stat><div class=row>${t}<span class=symbol style="color:${c};background:${c}13">${icon(k)}</span></div><b>${n}</b></section>`).join('')}</div>
+return statusView()+welcome()+riskCard()+`<div class=grid>${[[isStu()?'Classes today':'Students enrolled',isStu()?a.length:db.people.filter(x=>x&&visible(x)&&!x.off).length,'Students','#4467cf'],['Attendance rate',pct(a),'ok',colors[0]],['Absent marks',counts[1],'no',colors[1]],['Pending periods',pending,'clock',colors[2]]].map(([t,n,k,c])=>`<section class=stat><div class=row>${t}<span class=symbol style="color:${c};background:${c}13">${icon(k)}</span></div><b>${n}</b></section>`).join('')}</div>
 <div class=charts><section><div class=row><div><h2>Attendance trend</h2><small>7 days ending ${fmt(date)}</small></div><input aria-label="End date" type=date value="${date}"  onchange="if(this.value){date=this.value;render()}"></div>
 <svg viewBox="0 0 590 230" style="width:100%;margin-top:13px" role=img aria-label="Seven day attendance rates"><defs><linearGradient id=fill x2="0" y2="1"><stop stop-color="#12b69f" stop-opacity=".26"/><stop offset="1" stop-color="#12b69f" stop-opacity=".01"/></linearGradient></defs>${[0,25,50,75,100].map(v=>`<path d="M43 ${195-v*1.75}h525" stroke="#dfe7eb" stroke-dasharray="4 4"/><text x="0" y="${199-v*1.75}" fill="#64748b" font-size="12">${v}%</text>`).join('')}<polygon points="45,195 ${points} 561,195" fill="url(#fill)"/><polyline points="${points}" fill="none" stroke="#008c79" stroke-width="3.5" stroke-linejoin="round"/>${data.map(o=>`<circle cx="${o.x}" cy="${o.y}" r="5" stroke="white" stroke-width="2" fill="#008c79"><title>${pct(o.v)}</title></circle><text x="${o.x}" y="219" text-anchor="middle" fill="#627187" font-size="12">${fmt(o.d)}</text><text x="${o.x}" y="${o.y-11}" text-anchor="middle" font-size="12" fill="#00675f">${pct(o.v)}</text>`).join('')}</svg></section>
 <section><h2>Attendance breakdown</h2><small>${fmt(date)} · Submitted periods</small><div class=ring style="background:conic-gradient(${a.length?gradient:'#edf1f4 0% 100%'})"><div>${a.length}<small>Total marks</small></div></div><div class=bar style="justify-content:center">${labels.map((l,i)=>counts[i]||i<3?`<span><i class=dot style="background:${colors[i]}"></i>${l} <b>${counts[i]}</b></span>`:'').join('')}</div></section></div>`+(isStu()?summary():schedule())
@@ -59,10 +59,10 @@ function schedule(){let rows=db.sessions.map((r,i)=>({...r,i})).filter(r=>visibl
 return `<section><div class=row><h2>Class schedule</h2><div class=bar>${dateBox()}${page==='Attendance'&&manager()?btn('+ Add period','newSession()','primary'):btn('View register',"go('Reports')")}</div></div>${table('Period|Section|Subject|Faculty|Status|Action',rows.map(r=>['P'+r.p+' · '+esc(r.time),esc(db.groups[r.g]),esc(db.subjects[r.s])+(r.language?' · '+esc(langName(r.language)):'')+(r.combined?" · Combined":""),esc(r.teacher),r.done?badge('Submitted'):badge(r.draft?'Draft':'Pending',colors[2]),btn(r.done?'View':r.d>today?'Scheduled':'Mark attendance','openMark('+r.i+')',r.done?'':'light')+(role()==='Faculty'&&!r.done&&!r.cover?btn('Request substitute','coverForm('+r.i+')'):'')+(manager()&&!r.done?btn('Manage','managePeriod('+r.i+')'):'')]))}</section>`}
 function dialog(title,html,fn){$('modal').innerHTML='<form><h2>'+title+'</h2>'+html+'<div class=bar><button type=button onclick="modal.close()">Cancel</button><button class=primary>Confirm</button></div></form>';$('modal').querySelector('form').onsubmit=e=>{e.preventDefault();if(fn()!==false)$('modal').close()};$('modal').showModal()}
 const field=(label,id,v='',type='text',attrs='')=>`<label>${label}<input required id="${id}" type="${type}" value="${esc(v)}" maxlength=70 ${attrs}></label>`,select=(l,id,a,v)=>`<label>${l}<select id="${id}">${opts(a,v)}</select></label>`
-function openMark(i){date=db.sessions[i].d;page='Attendance';edit=i;let r=db.sessions[i],saved=JSON.parse(sessionStorage.getItem(draftKey(r))||'null');marks=saved&&saved.rev===r.rev&&!r.done&&confirm('Restore unsaved marks from this tab?')?saved.m:{...r.m};q='';render();scrollTo(0,0)}
+function openMark(i){if(pendingMarks().some(x=>x.id===db.sessions[i].id))return queueList();date=db.sessions[i].d;page='Attendance';edit=i;let r=db.sessions[i],saved=JSON.parse(sessionStorage.getItem(draftKey(r))||'null');marks=saved&&saved.rev===r.rev&&!r.done&&confirm('Restore unsaved marks from this tab?')?saved.m:{...r.m};q='';render();scrollTo(0,0)}
 function search(){return '<input type=search placeholder="Search name or register no." aria-label="Search roster" oninput="filterRows(this.value)">'}
 function filterRows(s){document.querySelectorAll('tbody tr').forEach(r=>r.hidden=!r.innerText.toLowerCase().includes(s.toLowerCase())&&!r.textContent.toLowerCase().includes(s.toLowerCase()))}
-function attendance(){if(edit<0)return schedule()
+function attendance(){if(edit<0)return periodCard()+schedule()
 let r=db.sessions[edit],locked=r.locked||r.d>today||r.done&&!manager()
 return `<section><div class=row><div><h2>${esc(db.groups[r.g])} · ${esc(db.subjects[r.s])}</h2><small>Period ${r.p} · ${esc(r.teacher)} · ${r.done?'Submitted':'Review default present marks before submitting'}</small></div>${btn('Back','edit=-1;render()')}</div>${qrActions(r)}<div class=sticky><div class=row>${search()}<div class=bar>${locked?(r.locked?'Deadline passed':r.done?btn('Request correction','requestForm(edit)'):'Future class'):(r.done?'':btn('Save draft','commit(false)'))+btn(r.done?'Correct register':'Submit','commit(true)','primary')}</div></div><small id=totals>${totals()}</small></div>${table('Student|Attendance status',sortedIds(r).map(i=>[esc(registerName(db.people[i])+' · '+db.people[i].name),locked?badge(labels[marks[i]],colors[marks[i]]):'<div class=bar>'+labels.map((l,j)=>`<button style="--c:${colors[j]}" class="choice ${marks[i]===j?'on':''}" onclick="mark(this,${i},${j})">${l}</button>`).join('')+'</div>']),'mark')}</section>`}
 function totals(){return labels.map((l,j)=>l+' '+Object.values(marks).filter(v=>v===j).length).join(' · ')}
@@ -81,8 +81,8 @@ function reports(){
 let list=records().filter(r=>r.d>=start&&r.d<=date&&(subject<0||r.s===subject)).sort((a,b)=>b.d.localeCompare(a.d)),rows=[]
 csvRows=[['Date','Section','Subject','Period','Register','Name','Status']]
 for(let r of list)for(let i in r.m)if(!isStu()||student==i)csvRows.push([r.d,db.groups[r.g],db.subjects[r.s],r.p,db.people[i].reg,db.people[i].name,labels[r.m[i]]])
-db.people.forEach((a,i)=>{if(!a)return;let v=list.map(r=>r.m[i]).filter(x=>x!=null);if(v.length&&(!short||rate(v)<db.limit))rows.push([esc(a.reg),esc(a.name),esc(db.groups[a.g]),v.filter(x=>[0,2,3].includes(x)).length,v.length,pct(v),eligibility(v)+(rate(v)<db.limit?btn('Notice','letter('+i+')')+btn('Share','shareNotice('+i+')'):'')])})
-return (isStu()?btn('Individual PDF','studentReport(student)')+summary()+'<br>':'')+`<section><div class=row><h2>${isStu()?'My register':'Attendance report'} · ${db.limit}% minimum</h2><div class=bar>${admin()?btn('Set minimum','limitForm()'):''}${btn('Print / PDF','print()')}${isStu()?'':btn('Eligibility CSV','eligibilityList()')}${btn('Excel','excel()')}${btn('Register CSV','download()','primary')}</div></div><br><div class=bar><label>From<input type=date value="${start}" max="${date}" onchange="start=this.value;render()"></label><label>Through${dateBox()}</label><label>Subject<select onchange="subject=+this.value;render()"><option value="-1">All subjects</option>${opts(db.subjects,subject)}</select></label>${isStu()?'':btn(short?'Show all':'Show shortages','short=!short;render()')}</div><p>${list.length} submitted periods · CSV includes every mark in the selected range.</p>${isStu()?table('Date|Section|Subject|Period|Register|Name|Status',csvRows.slice(1).map(row=>row.map(esc))):table('Register|Student|Section|Attended|Total|Rate|Outlook',rows)}</section>`+insights(list)+(admin()?'<br><section><h2>Activity history</h2>'+table('Time (UTC)|User|Change',db.log.map(r=>r.map(esc)))+'</section>':'')}
+db.people.forEach((a,i)=>{if(!a)return;let v=list.map(r=>r.m[i]).filter(x=>x!=null);if(v.length&&(!short||rate(v)<db.limit))rows.push([esc(a.reg),esc(a.name),esc(db.groups[a.g]),v.filter(x=>[0,2,3].includes(x)).length,v.length,rate(v)<db.limit?badge(pct(v),colors[1]):pct(v),eligibility(v)+(rate(v)<db.limit?btn('Notice','letter('+i+')')+btn('Share','shareNotice('+i+')'):'')])})
+return (isStu()?btn('Individual PDF','studentReport(student)')+summary()+'<br>':'')+`<section><div class=row><h2>${isStu()?'My register':'Attendance report'} · ${db.limit}% minimum</h2><div class=bar>${admin()?btn('Set minimum','limitForm()'):''}${btn('Print / PDF','print()')}${isStu()?'':btn('Eligibility CSV','eligibilityList()')}${btn('Excel','excel()')}${btn('Register CSV','download()','primary')}</div></div><br><div class=bar><label>From<input type=date value="${start}" max="${date}" onchange="start=this.value;render()"></label><label>Through${dateBox()}</label><label>Subject<select onchange="subject=+this.value;render()"><option value="-1">All subjects</option>${opts(db.subjects,subject)}</select></label>${isStu()?'':btn(short?'Show all':'Show shortages','short=!short;render()')}</div><p>${list.length} submitted periods · CSV includes every mark in the selected range.</p>${isStu()?table('Date|Section|Subject|Period|Register|Name|Status',csvRows.slice(1).map(row=>row.map(esc))):table('Register|Student|Section|Attended|Total|Rate|Outlook',rows)}</section>`+comparison(list)+insights(list)+(admin()?'<br><section><h2>Activity history</h2>'+table('Time (UTC)|User|Change',db.log.map(r=>r.map(esc)))+'</section>':'')}
 function limitForm(){dialog('Eligibility threshold',field('Percentage','lim',db.limit,'number','min=1 max=99'),()=>{mutate('limit',{limit:+$('lim').value})})}
 function download(){let el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['\ufeff'+csvRows.map(r=>r.map(x=>'"'+(/^[=+@-]/.test(x)?"'":'')+String(x).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv'}));el.download='RNS_Attend_'+date+'.csv';el.click();setTimeout(()=>URL.revokeObjectURL(el.href),1000)}
 function requestForm(index=-1){
@@ -95,7 +95,7 @@ async function api(op,args={}){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),20000)
   let res
   try{res=await fetch('/api',{signal:controller.signal,method:'POST',headers:{'Content-Type':'application/json','X-RNS-Action':op},body:JSON.stringify({...args,op})})}catch(err){if(err.name==='AbortError')throw Error('Connection timed out. Check your connection and retry.');throw err}finally{clearTimeout(timeout)}
-  if(!res.ok)throw Error(await res.text())
+  if(!res.ok)throw Object.assign(Error(await res.text()),{status:res.status})
   return res.json()
 }
 async function load(){
@@ -121,6 +121,7 @@ async function mutate(op,data,next=page){
     }
   }catch(e){alert(e.message)}
 }
+const mailEnabled=/*MAIL_READY*/false
 function loginPage(){
   year='';rawSessions=[];const portal=location.pathname.split('/')[2]||'';const label=({admin:'Admin & HOD',faculty:'Faculty',student:'Student',parent:'Parent'})[portal]||'College'
   document.body.classList.remove('signed')
@@ -133,7 +134,7 @@ function loginPage(){
   ${db.setup?field('Confirm password','repeat','','password'):''}
   <label style="display:flex;align-items:center;gap:8px;margin-top:-8px"><input style="width:16px;height:16px;margin:0" type=checkbox onchange="$('pass').type=this.checked?'text':'password'">Show password</label>
   <p id=notice role=alert></p><button class=primary>${db.setup?'Create administrator':'Sign in'}</button>
-  <small>${db.setup?'Keep your credentials private.':'Use your college login or activate your new account.'}</small>${db.setup?'':'<button type=button class=link onclick="recover()">Activate account or reset password</button>'}${db.setup?'':'<div class="portals">'+['admin','faculty','student','parent'].map(p=>'<a class="'+(portal===p?'selected':'')+'" href="/login/'+p+'">'+p+'</a>').join('')+'</div>'}</form></div>`
+  <small>${db.setup?'Keep your credentials private.':'Use your college login or activate your new account.'}</small>${db.setup?'':'<button type=button class=link onclick="recover()">Activate account or reset password</button>'+(mailEnabled?'<button type=button class=link onclick="mailReset()">Forgot password by email</button>':'')}${db.setup?'':'<div class="portals">'+['admin','faculty','student','parent'].map(p=>'<a class="'+(portal===p?'selected':'')+'" href="/login/'+p+'">'+p+'</a>').join('')+'</div>'}</form></div>`
   $('login').onsubmit=async e=>{
     e.preventDefault();let args={login:$('user').value,password:$('pass').value}
     const button=e.target.querySelector('button')
@@ -148,7 +149,7 @@ function loginPage(){
     }catch(err){$('notice').textContent=err.message}finally{button.disabled=false}
   }
 }
-async function logout(){try{await api('logout');sessionStorage.clear();location.replace('/login')}catch(e){alert(e.message)}}
+async function logout(){if(pendingMarks().length&&!confirm('Signing out discards unsynced marks in this tab. Continue?'))return;try{await api('logout');sessionStorage.clear();location.replace('/login')}catch(e){alert(e.message)}}
 function passwordForm(i=-1){
   let self=i===-1
   dialog('Change password',(self?field('Current password','cur','','password'):'')+field('New password · 12+ characters','pw','','password','minlength=12'),async()=>{
@@ -171,7 +172,7 @@ function welcome(){
 }
 function toggleTheme(){localStorage.theme=document.body.classList.toggle('night')?'night':'day'}
 function settings(){
-  return extraSettings()+`<section><div class=row><h2>Academic setup</h2><div class=bar>${btn('Add section','addItem(false)')}${btn('Add subject','addItem(true)')}${btn('Holiday','holiday()')}${btn('Promote class','promote()')}${btn('Minimum '+db.limit+'%','limitForm()')}</div></div>
+  return securityIntro()+extraSettings()+`<section><div class=row><h2>Academic setup</h2><div class=bar>${btn('Add section','addItem(false)')}${btn('Add subject','addItem(true)')}${btn('Holiday','holiday()')}${btn('Promote class','promote()')}${btn('Minimum '+db.limit+'%','limitForm()')}</div></div>
   <p>Include the academic year in section names to keep past registers separate.</p>
   <p>Sections · ${db.groups.map(esc).join(', ')||'None yet'}</p><p>Subjects · ${db.subjects.map(esc).join(', ')||'None yet'}</p>
   <p>Holidays · ${db.holidays.sort().map(esc).join(', ')||'None'}</p></section><br>
@@ -202,13 +203,17 @@ function person(i=-1){
 }
 function importForm(){
   if(!db.groups.length)return wizard()
-  dialog('Import class roster',select('Section','gr',db.groups,Math.max(g,0))+'<p>Paste two columns from Excel or select a UTF-8 CSV. Use register number then name, one student per row.</p><input type=file accept=".csv,.txt" id=file><textarea rows=7 id=csv placeholder="BA001,Ananya R"></textarea>',()=>{
+  dialog('Import class roster',select('Section','gr',db.groups,Math.max(g,0))+'<p>Paste two columns from Excel or select an XLSX or CSV. Use the first sheet, with register numbers stored as text. Use register number then name, one student per row.</p><input type=file accept=".xlsx,.csv,.txt" id=file><textarea rows=7 id=csv placeholder="BA001,Ananya R"></textarea>',()=>{
     let items=$('csv').value.trim().split(/\r?\n/).filter(Boolean).map(row=>{let [reg,...name]=row.split(row.includes('\t')?'\t':',');return {reg:reg.replaceAll('"','').trim(),name:name.join(',').replaceAll('"','').trim(),g:+$('gr').value}})
     if(/^(reg|register|register number|register no\.?)$/i.test(items[0]?.reg))items.shift()
     if(!items.length||items.some(a=>!a.name||!a.reg)){alert('Each row needs a register number and name');return false}
+    if(!confirm('Import '+items.length+' rows into '+db.groups[+$('gr').value]+'?'))return false
     mutate('import',{items})
   })
-  $('file').onchange=async()=>{if($('file').files[0])$('csv').value=await $('file').files[0].text()}
+  $('file').onchange=async()=>{const f=$('file').files[0],box=$('csv');if(!f)return
+    box.value=''
+    try{box.value=/\.xlsx$/i.test(f.name)?await rosterWorkbook(f):await f.text()}
+    catch(e){alert(e.message+' You can also paste the first two columns.')}}
 }
 const facultyFor=g=>db.staff.filter(x=>!x.disabled&&x.role==='Faculty'&&JSON.parse(x.scope).includes(g))
 function newSession(){
@@ -260,32 +265,12 @@ function stash(){
   const r=db.sessions[edit]
   try{sessionStorage.setItem(draftKey(r),JSON.stringify({id:r.id,rev:r.rev,m:marks,done:false}))}catch{}
 }
-async function sendMarks(r,done,reason){
-  const data={id:r.id,rev:r.rev,m:marks,done,reason}
-  try{
-    await api('mark',data)
-    sessionStorage.removeItem(draftKey(r))
-    await refresh();toast(done?'Attendance submitted':'Draft saved')
-  }catch(e){
-    if(e instanceof TypeError&&!r.done){
-      sessionStorage.setItem(draftKey(r),JSON.stringify({...data,queued:true}))
-      alert('Offline. Keep this tab open to sync when the connection returns.')
-    }else alert(e.message)
-  }
-}
-async function sync(){
-  if(!db?.me)return
-  for(const r of db.sessions){
-    const saved=JSON.parse(sessionStorage.getItem(draftKey(r))||'null')
-    if(!saved?.queued)continue
-    try{await api('mark',saved);sessionStorage.removeItem(draftKey(r));toast('Offline changes saved')}
-    catch(e){alert('Could not sync '+r.d+' P'+r.p+'. '+e.message);return}
-  }
-  if(edit<0)await refresh()
-}
 /*EXTRAS*/
 if(typeof window!=='undefined')setInterval(watch,15000)
-window.addEventListener('online',sync)
+window.addEventListener('online',()=>sync())
+window.addEventListener('offline',()=>{if(db?.me)toast('Offline · keep this tab open')})
+window.addEventListener('beforeunload',e=>{if(pendingMarks().length){e.preventDefault();e.returnValue=''}})
+setInterval(()=>{if(navigator.onLine&&edit<0&&!$('modal').open)sync()},30000)
 if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
 try{if(localStorage.theme==='night')document.body.classList.add('night')}catch{}
 if(/^\/login(?:\/(admin|faculty|student|parent))?\/?$/.test(location.pathname)){

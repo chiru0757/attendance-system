@@ -1,6 +1,17 @@
-# RNS Attend 3.0
+# RNS Attend 5.0
 
 Attendance management for RNS First Grade College. The server runs as a Cloudflare Worker with a D1 database. The browser client uses standard JavaScript. No production dependencies or sample accounts are bundled.
+
+## Version 5
+
+- The dashboard uses scheduled start times in IST to suggest a register. Simultaneous sections remain separate. Choose the appropriate register before marking. The shortage list uses submitted records and the configured minimum.
+- Reports compares up to twelve months, sections and faculty within the current filters. Faculty rates measure student attendance in their classes. Medical leave is recorded separately and counts as missed, like ordinary leave.
+- Account → Sign-in history & email shows the last 12 successful sign-ins, starting with this release. Device names are approximate. Admins can end individual sessions. A new login replaces the last session.
+- Optional email recovery uses Resend. Configure RESEND_API_KEY as a secret and RECOVERY_FROM as a verified sender on the server and redeploy. Never put keys into client code or GitHub. Users must sign in and verify their own address with a password and emailed code before resetting by email. Codes last ten minutes, allow five attempts and can be resent after a minute. Without the provider the login screen offers the existing one-time recovery method.
+- Import the first worksheet of a plain XLSX under 5 MB, up to 1,500 rows per batch. Use column A for register numbers formatted as text and column B for names. Avoid formulas. Check the preview before confirming.
+- Academics → Year rollover can move several sections in a single save. Set up destination sections first. Close affected registers before moving students. Earlier periods retain their rosters. Use the academic year filter for history.
+- Saved offline changes retry when the connection returns and every 30 seconds while idle. Keep the tab open. Review conflicts before discarding a local copy. Sign in online first. Account → Install app offers installation on supported browsers.
+- The hosted service takes a private daily snapshot on the first authenticated load each day (IST). No snapshot is generated on days without use. Use Backup & Restore for an additional manual copy. For independent Workers deployments bind a private R2 bucket as BUCKET.
 
 ## Try it locally
 
@@ -24,11 +35,11 @@ Open http://127.0.0.1:4173 and use the setup key `local-preview` to create an ad
 ## Configure the college
 
 - In Settings add a section including year, semester and course, for example 2026–27 VI BCA A. Add subjects, then create faculty accounts and assign sections. An HOD may manage several sections.
-- Add students individually or paste register number and full name from a two-column spreadsheet in Students → Import CSV. File import supports simple UTF-8 CSV and tabs. Register numbers must be unique. Check the roster before scheduling.
+- Add students individually or paste register number and full name from a two-column spreadsheet in Students → Import Excel / CSV. File import supports simple UTF-8 CSV and tabs. Register numbers must be unique. Check the roster before scheduling.
 - Link each student or parent account to one student. Share initial credentials privately. Use the name button to change a password. Each account has one active eight-hour session. The administrator can reset other passwords and disable accounts.
 - Add holidays before scheduling. Schedule one class or repeat weekly through an end date. Selecting a subset makes a lab batch. Each section has one register per day and period. Use Manage on an open register for a substitute or cancellation.
 - Teachers mark their assigned periods, save drafts, then confirm submission. The default is present. An administrator or assigned HOD can correct a submitted period with a reason or approve a requested change.
-- Only submitted periods count. Present, late and on duty count toward attendance. Absent and leave count as missed. Change the minimum in Settings. Student eligibility is a projection, subject to college policy.
+- Only submitted periods count. Present, late and on duty count toward attendance. Absent, medical leave and leave count as missed. Change the minimum in Settings. Student eligibility is a projection, subject to college policy.
 - Monthly calendar, date range, subject filters and shortage views use the same register. CSV and Excel XML export the underlying marks for the selected range. Use Print / PDF to save the visible report. For a single semester select the corresponding section and dates.
 - Promotion affects future roster creation. Existing scheduled periods retain their original roster. Cancel and recreate affected unsubmitted periods after a roster change.
 

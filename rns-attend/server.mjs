@@ -27,7 +27,10 @@ const schema=[
 'CREATE TABLE IF NOT EXISTS codes(id TEXT PRIMARY KEY, code TEXT UNIQUE, expires INTEGER)',
 'CREATE TABLE IF NOT EXISTS scans(id TEXT, student INTEGER, PRIMARY KEY(id,student))',
 'CREATE TABLE IF NOT EXISTS snapshots(k TEXT, version INTEGER, at TEXT, body TEXT, PRIMARY KEY(k,version))',
-'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, at TEXT, actor TEXT, detail TEXT)'
+'CREATE TABLE IF NOT EXISTS history (id INTEGER PRIMARY KEY, at TEXT, actor TEXT, detail TEXT)',
+'CREATE TABLE IF NOT EXISTS verified_mail(login TEXT PRIMARY KEY,email TEXT)',
+'CREATE TABLE IF NOT EXISTS challenges(login TEXT,purpose TEXT,email TEXT,proof TEXT,until_ms INTEGER,tries INTEGER,PRIMARY KEY(login,purpose))',
+'CREATE TABLE IF NOT EXISTS signin_events(login TEXT,at TEXT,device TEXT)'
 ]
 const triggers=['college','periods'].flatMap(table=>['UPDATE','DELETE'].map(action=>
   `CREATE TRIGGER IF NOT EXISTS snapshot_${table}_${action} BEFORE ${action} ON ${table}
@@ -58,6 +61,51 @@ async function api(req,env){
     await create('Super Admin',[])
     return json({ok:true})
   }
+  const mailReady=!!(env.RESEND_API_KEY&&env.RECOVERY_FROM)
+  async function issueMail(user,email,purpose){
+    const pin=String(crypto.getRandomValues(new Uint32Array(1))[0]%100000000).padStart(8,'0')
+    const proof=await fingerprint([env.RESEND_API_KEY,user.login,user.salt,purpose,pin].join('|'))
+    const issued=await sql(`INSERT INTO challenges VALUES(?,?,?,?,?,0)
+      ON CONFLICT(login,purpose) DO UPDATE SET email=excluded.email,proof=excluded.proof,until_ms=excluded.until_ms,tries=0
+      WHERE challenges.until_ms<=?`,user.login,purpose,email,proof,now+600000,now+540000).run()
+    if(!issued.meta.changes){check(purpose!=='verify','Wait a minute before requesting a new code.');return}
+    try{
+      const result=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json'},
+        body:JSON.stringify({from:env.RECOVERY_FROM,to:[email],subject:'RNS Attend · '+(purpose==='verify'?'Verify email':'Password reset'),
+        text:'Your one-time code is '+pin+'. It expires in 10 minutes. Do not share it. If you did not request it, ignore this email.'})})
+      if(!result.ok)throw Error()
+    }catch{
+      await sql('DELETE FROM challenges WHERE proof=?',proof).run()
+      check(false,'Email delivery unavailable. Use your recovery code.',503)
+    }
+  }
+  async function verifyMail(user,purpose){
+    const proof=await fingerprint([env.RESEND_API_KEY,user.login,user.salt,purpose,clean(b.pin,8)].join('|'))
+    const attempt=await sql('UPDATE challenges SET tries=tries+1 WHERE login=? AND purpose=? AND until_ms>? AND tries<5',user.login,purpose,now).run()
+    check(attempt.meta.changes&&await sql('SELECT 1 FROM challenges WHERE login=? AND purpose=? AND proof=?',user.login,purpose,proof).first(),'Invalid or expired code')
+    return proof
+  }
+  if(['emailStart','emailFinish','verifyStart','verifyFinish','devices'].includes(op)){
+    await db.batch(schema.slice(-3).map(s=>sql(s)))
+  }
+  if(op==='emailStart'||op==='emailFinish'){
+    check(mailReady,'Email delivery is not configured. Use Activate account or reset password.',503)
+    const user=await sql('SELECT a.login,a.salt,e.email FROM staff_accounts a JOIN verified_mail e ON a.login=e.login WHERE a.login=? AND a.disabled=0',login()).first()
+    if(op==='emailStart'){
+      if(user)await issueMail(user,user.email,'reset')
+      return json({})
+    }
+    check(user,'Invalid or expired code')
+    const proof=await verifyMail(user,'reset')
+    const salt=uuid(),hash=await digest(b.password,salt)
+    const res=await db.batch([
+      sql("UPDATE staff_accounts SET salt=?,hash=?,token=NULL,failed=0,retry=0 WHERE login=? AND salt=? AND disabled=0 AND EXISTS(SELECT 1 FROM challenges WHERE login=? AND proof=? AND until_ms>?)",salt,hash,user.login,user.salt,user.login,proof,Date.now()),
+      sql('DELETE FROM challenges WHERE login=? AND EXISTS(SELECT 1 FROM staff_accounts WHERE login=? AND salt=?)',user.login,user.login,salt),
+      sql('DELETE FROM recovery WHERE login=? AND EXISTS(SELECT 1 FROM staff_accounts WHERE login=? AND salt=?)',user.login,user.login,salt)])
+    check(res[0].meta.changes,'Invalid or expired code')
+    await audit(user.login,'Password reset by verified email').run()
+    return json({})
+  }
   if(op==='recover'){
     const code=await fingerprint(clean(b.code,90))
     const target=await sql('SELECT login FROM recovery WHERE login=? AND code=?',login(),code).first()
@@ -78,7 +126,13 @@ async function api(req,env){
     }
     if(b.portal)check(({admin:['Super Admin','HOD'],faculty:['Faculty'],student:['Student'],parent:['Parent']})[b.portal]?.includes(u.role),'Choose the correct portal for your account')
     const token=uuid()
-    await db.batch([sql('UPDATE staff_accounts SET token=?, expires=?, failed=0,retry=0 WHERE login=? AND hash=?',token,now+28800000,u.login,h),audit(u.login,'Signed in')])
+    await sql(schema.at(-1)).run()
+    const ua=req.headers.get('user-agent')||''
+    const device=(/Edg/.test(ua)?'Edge':/Firefox/.test(ua)?'Firefox':/Chrome|CriOS/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Browser')+' · '+(ua.match(/Android|iPhone|iPad|Windows|Macintosh|Linux/)?.[0]||'Unknown')
+    const signed=await db.batch([sql('UPDATE staff_accounts SET token=?, expires=?, failed=0,retry=0 WHERE login=? AND hash=?',token,now+28800000,u.login,h),audit(u.login,'Signed in'),
+      sql('INSERT INTO signin_events VALUES(?,?,?)',u.login,new Date().toISOString(),device),
+      sql('DELETE FROM signin_events WHERE login=? AND rowid NOT IN (SELECT rowid FROM signin_events WHERE login=? ORDER BY rowid DESC LIMIT 12)',u.login,u.login)])
+    check(signed[0].meta.changes)
     return json({ok:true},cookie(token))
   }
   const token=req.headers.get('cookie')?.match(/(?:^|;\s*)__Host-rns=([^;]+)/)?.[1]
@@ -87,6 +141,33 @@ async function api(req,env){
   check(u,'Please sign in again',401)
   const actor=u.login,admin=u.role==='Super Admin',manager=admin||u.role==='HOD',student=u.role==='Student'||u.role==='Parent',scope=JSON.parse(u.scope)
   const log=detail=>audit(actor,detail)
+  if(op==='devices'){
+    const events=await rows('SELECT at,device FROM signin_events WHERE login=? ORDER BY rowid DESC LIMIT 12',actor)
+    const active=admin?await rows('SELECT login,name,expires,(SELECT device FROM signin_events WHERE login=a.login ORDER BY rowid DESC LIMIT 1) AS device FROM staff_accounts a WHERE token IS NOT NULL AND expires>? AND disabled=0',now):[]
+    return json({events,active,expires:u.expires,mailReady,verified:!!await sql('SELECT 1 FROM verified_mail WHERE login=?',actor).first()})
+  }
+  if(op==='revoke'){
+    check(admin&&login()!==actor)
+    await db.batch([sql('UPDATE staff_accounts SET token=NULL WHERE login=? AND expires=?',login(),b.expires),log('Ended session for '+login())])
+    return json({})
+  }
+  if(op==='verifyStart'){
+    check(mailReady&&await digest(b.current,u.salt)===u.hash,'Check your password or email configuration')
+    const email=clean(b.email,150).toLowerCase()
+    valid(/^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$/.test(email),'Check your email address')
+    await issueMail(u,email,'verify')
+    return json({})
+  }
+  if(op==='verifyFinish'){
+    check(mailReady)
+    const proof=await verifyMail(u,'verify')
+    const res=await db.batch([
+      sql("INSERT OR REPLACE INTO verified_mail SELECT login,email FROM challenges WHERE login=? AND purpose='verify' AND proof=? AND until_ms>? AND EXISTS(SELECT 1 FROM staff_accounts WHERE login=? AND token=?)",actor,proof,now,actor,token),
+      sql('DELETE FROM challenges WHERE login=? AND EXISTS(SELECT 1 FROM challenges WHERE proof=?)',actor,proof)])
+    check(res[0].meta.changes)
+    await log('Verified recovery email').run()
+    return json({})
+  }
   if(op==='logout'){await sql('UPDATE staff_accounts SET token=NULL WHERE login=?',actor).run();return json({},cookie('',0))}
   if(op==='stamp')return json(await sql('SELECT MAX(id) AS stamp FROM history').first())
   if(op==='recovery'){
@@ -237,8 +318,27 @@ async function api(req,env){
   }
   const fresh=n=>check(b.rev===n,'This register changed. Refresh before retrying.',409)
   const changed=result=>check(result.meta.changes,'This record changed. Refresh first.',409)
-  if(['academic','holidays','allocate','correctIds','group','subject','student','import','limit','holiday','promote','policy','year','mentor'].includes(op)){
+  if(['rollover','academic','holidays','allocate','correctIds','group','subject','student','import','limit','holiday','promote','policy','year','mentor'].includes(op)){
     check(admin);fresh(meta.rev)
+    if(op==='rollover'){
+      valid(typeof b.year==='string'&&(!data.year||Number(b.year.slice(0,4))>Number(data.year.slice(0,4))),'Choose a later academic year')
+      valid(/^20\d\d-\d\d$/.test(b.year)&&+b.year.slice(-2)===(+b.year.slice(0,4)+1)%100&&b.year!==data.year&&!data.years?.includes(b.year),'Choose a new academic year')
+      valid(Array.isArray(b.moves)&&b.moves.length<=groups.length&&new Set(b.moves.map(x=>x.from)).size===b.moves.length)
+      const moves=new Map()
+      for(const {from,to} of b.moves){
+        valid(Number.isInteger(from)&&Number.isInteger(to)&&groups[from]&&groups[to]&&from!==to)
+        moves.set(from,to)
+      }
+      const pending=await rows("SELECT body FROM periods WHERE json_extract(body,'$.done')=0")
+      valid(!pending.some(x=>{let r=JSON.parse(x.body);return !r.done&&(moves.has(r.g)||[...moves.values()].includes(r.g))}),'Submit or cancel open periods in affected sections first')
+      const roll=new Map()
+      for(const a of people)if(!a.off&&!moves.has(a.g))roll.set(a.g,Math.max(roll.get(a.g)||0,a.roll||0))
+      for(const a of people.slice().sort((a,b)=>a.g-b.g||a.roll-b.roll))if(!a.off&&moves.has(a.g)){
+        a.g=moves.get(a.g);a.roll=(roll.get(a.g)||0)+1;roll.set(a.g,a.roll)
+      }
+      data.years=[...new Set([...(data.years||[]),data.year,b.year].filter(Boolean))]
+      data.year=b.year
+    }
     if(op==='academic'){
       valid(/^20\d\d-\d\d$/.test(b.year)&&Number.isInteger(b.sem)&&b.sem>=1&&b.sem<=12)
       const course=clean(b.course,25).toUpperCase()
@@ -403,18 +503,19 @@ async function api(req,env){
     changed(await sql('DELETE FROM periods WHERE id=? AND rev=?',r.id,r.rev).run())
     await log(detail).run();return json({})
   }else if(op==='mark'){
+    if(b.expectedLogin)check(b.expectedLogin===actor,'Sign in with the original account to sync')
     valid(b.m&&typeof b.m==='object'&&!Array.isArray(b.m))
     check(!student&&(manager||!late(r))&&(!r.done||manager)&&r.d<=iso(now),'Locked or future register')
     if(r.done){valid(b.done);detail+=' '+clean(b.reason,250)}
     valid(b.m&&Object.keys(b.m).length===Object.keys(r.m).length)
     for(const i in r.m){
-      valid(Number.isInteger(b.m[i])&&b.m[i]>=0&&b.m[i]<=4)
+      valid(Number.isInteger(b.m[i])&&b.m[i]>=0&&b.m[i]<=5)
       if(r.done&&b.m[i]!==r.m[i])detail+=' '+people[i].reg+' '+r.m[i]+'→'+b.m[i]
     }
     r.m=b.m;r.done=!!b.done;r.draft=!r.done;detail+=r.done?' submitted':' draft'
   }else if(op==='request'){
     check(u.role!=='Parent'&&(!student||scope[0]===b.i))
-    valid(Number.isInteger(b.i)&&Object.hasOwn(r.m,b.i)&&Number.isInteger(b.v)&&b.v>=0&&b.v<=4&&r.done&&r.m[b.i]!==b.v)
+    valid(Number.isInteger(b.i)&&Object.hasOwn(r.m,b.i)&&Number.isInteger(b.v)&&b.v>=0&&b.v<=5&&r.done&&r.m[b.i]!==b.v)
     valid(!r.requests.some(x=>x.i===b.i&&x.state==='Pending'),'A request is already pending')
     const key=uuid()
     if(b.proof){
@@ -463,6 +564,6 @@ export default {async fetch(req,env,ctx){
     if(path==='/sw.js')return new Response(sw,{headers:{'Content-Type':'text/javascript'}})
     if(path==='/manifest.webmanifest')return Response.json({name:'RNS Attend',short_name:'Attend',start_url:'/',display:'standalone',theme_color:'#007e71',background_color:'#f5f8fa',icons:[{src:'/icon.svg',sizes:'any',type:'image/svg+xml'}]})
     if(path==='/icon.svg')return new Response('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="#007e71"/><path d="M20 50l20 20 40-40" fill="none" stroke="white" stroke-width="10"/></svg>',{headers:{'content-type':'image/svg+xml'}})
-    return new Response(html,{headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-cache','X-Content-Type-Options':'nosniff','referrer-policy':'no-referrer','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" }})
+    return new Response(env.RESEND_API_KEY&&env.RECOVERY_FROM?html.replace('/*MAIL_READY*/false','true'):html,{headers:{'content-type':'text/html;charset=utf-8','cache-control':'no-cache','X-Content-Type-Options':'nosniff','referrer-policy':'no-referrer','X-Robots-Tag':'noindex','Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'" }})
   }catch(e){return e instanceof Response?e:new Response('Unable to complete request. Check the database and try again.',{status:500})}
 }}

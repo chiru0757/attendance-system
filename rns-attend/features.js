@@ -9,13 +9,10 @@ function yearPicker(){
   return years.length?'<select aria-label="Academic year" onchange="setYear(this.value);render()"><option value="">All years</option>'+years.map(y=>'<option '+(y===year?'selected':'')+'>'+esc(y)+'</option>').join('')+'</select>':''
 }
 function statusView(){
-  let a=db.sessions.filter(r=>r.d===day()&&!r.done&&visible(r)).sort((a,b)=>b.time.localeCompare(a.time)),time=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})
-  let r=a.find(r=>r.time<=time)||a.at(-1)
-  let unread=db.requests.filter(x=>manager()?x.state==='Pending':x.state!=='Pending').length
   let assigned=Object.entries(db.mentors||{}).filter(([k,v])=>v===db.me.login).map(([k])=>db.groups[k]).filter(Boolean)
   return '<div class="row tools"><div><b>Hello, '+esc(db.me.name)+'</b><small>'+(assigned.length?'Class teacher · '+esc(assigned.join(', ')):role()+' · '+(db.year||'All academic years'))+'</small></div><div class=bar>'+
     (role()==='Student'?btn('Scan QR','studentScan()','primary'):'')+btn('Search','findAnything()')+btn('Widgets','widgets()')+btn('&#128276; '+unreadCount(),"go('Notifications')")+btn('Account','accountMenu()')+'</div></div>'+
-    (r?'<div class="row next"><div><b>'+(r.time<=time?'Latest pending class':'Next class')+' · '+esc(r.time)+'</b><p>'+esc(db.groups[r.g]+' · '+db.subjects[r.s])+' · P'+r.p+'</p></div>'+(isStu()?(r.scanned?'Scan received':'Awaiting submission'):btn('Open register','openMark('+db.sessions.indexOf(r)+')'))+'</div>':'')
+    periodCard()
 }
 function alerts(){
   let notes=db.requests.map(x=>esc(db.people[x.i].name)+' · '+labels[x.v]+' · '+x.state)
@@ -34,7 +31,7 @@ function panel(name,html){
   $('modal').showModal()
 }
 function accountMenu(){
-  panel('My account','<div class=bar>'+btn('Password',"$('modal').close();passwordForm()")+btn('Recovery code',"$('modal').close();newRecovery()")+btn('Light / dark','toggleTheme()')+'</div><label>Profile picture<input type=file accept="image/*" onchange="uploadPhoto(this)"></label>'+btn('Sign out','logout()'))
+  panel('My account','<div class=bar>'+btn('Password',"$('modal').close();passwordForm()")+btn('Install app','installApp()')+btn('Sign-in history & email','devices()')+btn('Recovery code',"$('modal').close();newRecovery()")+btn('Light / dark','toggleTheme()')+'</div><label>Profile picture<input type=file accept="image/*" onchange="uploadPhoto(this)"></label>'+btn('Sign out','logout()'))
 }
 function newRecovery(){
   dialog('Generate a one-time code',field('Current password','cur','','password'),async()=>{
